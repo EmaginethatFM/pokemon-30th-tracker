@@ -237,7 +237,7 @@
       const pct = st.prevValue ? (d / st.prevValue) * 100 : 0;
       el.className = 'delta ' + (d > 0 ? 'up' : 'down');
       el.textContent = `${d > 0 ? '▲' : '▼'} ${money(Math.abs(d))} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%) since previous price update`;
-    } else { el.className = 'delta'; el.textContent = st.comparable ? 'No change since previous price update' : 'Change appears after the second daily price update'; }
+    } else { el.className = 'delta'; el.textContent = st.comparable ? 'No change since the last update' : 'Daily change shows from tomorrow'; }
     if (st.ownedNoPrice) el.textContent += ` · ${st.ownedNoPrice} owned card${st.ownedNoPrice > 1 ? 's' : ''} without a price`;
     const se = $('#sEst');
     if (st.estCards) { se.hidden = false; se.textContent = `≈ ${money(st.value + st.estValue)} including ${st.estCards} Korean card${st.estCards > 1 ? 's' : ''} (Japanese-equivalent guide)`; } else se.hidden = true;
@@ -252,13 +252,30 @@
     $('#sFull').textContent = !PRICES.lastSuccessfulUpdate ? '—' : st.full || !st.estFull ? money(st.full) : `≈ ${money(st.estFull)}`;
     $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : !st.full && st.estFull ? 'Japanese-equivalent guide' : st.estFull ? `+ ≈ ${money(st.estFull)} Korean guide` : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
 
-    $('#cats').innerHTML = scopeCats().map((k) => {
-      const c = st.cats[k.id], p = c.total ? (c.owned / c.total) * 100 : 0;
-      return `<button class="cat ${c.owned === c.total ? 'done' : ''} ${ui.cat === k.id ? 'on' : ''}" style="--c:${k.color}" data-cat="${k.id}" aria-pressed="${ui.cat === k.id}">
-        <div class="cat-top"><span>${esc(k.label)}</span><b>${c.owned}/${c.total}</b></div>
-        <div class="bar"><i style="width:${p}%"></i></div>
-        <div class="cat-sub"><span>${Math.round(p)}% complete</span><span>${money(c.value)}</span></div></button>`;
-    }).join('');
+    const row = ({ attr, label, owned, total, value, color, on }) => {
+      const p = total ? (owned / total) * 100 : 0;
+      return `<button class="cat ${owned === total && total ? 'done' : ''} ${on ? 'on' : ''}" style="--c:${color}" ${attr}>
+        <span class="cat-name">${esc(label)}</span><b class="cat-n">${owned}/${total}</b>
+        <span class="bar"><i style="width:${p}%"></i></span>
+        <span class="cat-sub">${Math.round(p)}%${value ? ' · ' + money(value) : ''}</span></button>`;
+    };
+    if (ui.set === 'all') {
+      // One row per set — tap to open that set.
+      $('#cats').innerHTML = SETS.map((x, i) => {
+        const cards = CARDS.filter((c) => c.set === x.id), s2 = computeStats(cards);
+        const flag = { JP: ' 🇯🇵', KR: ' 🇰🇷' }[x.language] || '';
+        return row({ attr: `data-set="${x.id}"`, label: x.name + flag, owned: s2.owned, total: s2.total, value: s2.value,
+          color: CATS.find((k) => k.set === x.id)?.color || '#e8c15a' });
+      }).join('');
+    } else {
+      const sn = setName(ui.set);
+      $('#cats').innerHTML = scopeCats().map((k) => {
+        const c = st.cats[k.id];
+        let label = k.label.replace(new RegExp('^' + sn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s*\\(\\w+\\))?\\s*—\\s*', 'i'), '');
+        label = label.charAt(0).toUpperCase() + label.slice(1);
+        return row({ attr: `data-cat="${k.id}" aria-pressed="${ui.cat === k.id}"`, label, owned: c.owned, total: c.total, value: c.value, color: k.color, on: ui.cat === k.id });
+      }).join('');
+    }
     recordSnapshot(computeStats(CARDS)); // value history covers every set you collect
     renderSetTabs();
     renderValueChart();
@@ -575,7 +592,8 @@
     $('#fRarity').addEventListener('change', (e) => { ui.rarity = e.target.value; renderGrid(); });
     $('#fSort').addEventListener('change', (e) => { ui.sort = e.target.value; renderGrid(); });
     $('#cats').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-cat]'); if (!b) return;
+      const b = e.target.closest('.cat'); if (!b) return;
+      if (b.dataset.set) { chooseSet(b.dataset.set); return $('#setTabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       ui.cat = ui.cat === b.dataset.cat ? 'all' : b.dataset.cat; $('#fCat').value = ui.cat;
       renderGrid(); renderDashboard();
       $('.toolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
