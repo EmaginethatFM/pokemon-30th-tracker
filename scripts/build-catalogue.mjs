@@ -34,7 +34,7 @@ export const CATEGORIES = [
 ];
 
 const ext = (p, k) => (p.extendedData || []).find((e) => e.name === k)?.value ?? null;
-const cleanName = (n) => String(n).replace(/\s*-\s*[A-Z]?\d+\/\d+.*$/, '').replace(/\s*-\s*[A-Z]+\/[A-Z]+.*$/i, '').trim();
+export const cleanName = (n) => String(n).replace(/\s*-\s*[A-Z]*\d+(?:\/\d+)?(?=\s*\(|\s*$)/, '').replace(/\s*-\s*[A-Z]+\/[A-Z]+.*$/i, '').replace(/\s+/g, ' ').trim();
 const normNum = (s) => String(s || '').split('/').map((x) => x.trim().replace(/^0+(?=\d)/, '')).join('/').toUpperCase();
 const first = (s) => Number(String(s).split('/')[0]);
 
