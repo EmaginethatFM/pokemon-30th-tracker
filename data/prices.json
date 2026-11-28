@@ -1,5 +1,5 @@
 {
- "lastSuccessfulUpdate": "2026-11-28T21:05:31.065Z",
+ "lastSuccessfulUpdate": "2026-11-28T21:08:56.133Z",
  "londonDate": "2026-11-28",
  "source": "English cards: Cardmarket 7-day average sale price (via TCGdex). Japanese cards: TCGplayer Market Price (recent completed sales, Near Mint, ungraded, via TCGCSV)",
  "tcgcsvUpdated": "2026-11-28T20:04:19+0000",
@@ -1820,6 +1820,24 @@
    "basis": "avg7",
    "updated": "2026-11-28",
    "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Pikachu"
+  },
+  "en-main-013-128": {
+   "productId": 696830,
+   "tcgName": "Victini",
+   "url": "https://www.tcgplayer.com/product/696830/pokemon-me-30th-celebration-victini",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/696830_in_1000x1000.jpg",
+   "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696830_200w.jpg",
+   "tcgdexId": "30th-013",
+   "previous": null,
+   "previousDate": null,
+   "status": "ok",
+   "current": 0.04,
+   "source": "cardmarket",
+   "native": 0.05,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Victini"
   },
   "en-main-057-128": {
    "productId": 696831,
@@ -5529,7 +5547,7 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-special-DAR": {
+  "jp-energy-DAR": {
    "productId": 716942,
    "tcgName": "Basic Darkness Energy",
    "url": "https://www.tcgplayer.com/product/716942/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-darkness-energy",
@@ -5545,7 +5563,7 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-special-FIR": {
+  "jp-energy-FIR": {
    "productId": 716944,
    "tcgName": "Basic Fire Energy",
    "url": "https://www.tcgplayer.com/product/716944/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-fire-energy",
@@ -5561,7 +5579,23 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-special-GRA": {
+  "jp-energy-FIG": {
+   "productId": 716945,
+   "tcgName": "Basic Fighting Energy",
+   "url": "https://www.tcgplayer.com/product/716945/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-fighting-energy",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/716945_in_1000x1000.jpg",
+   "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716945_200w.jpg",
+   "previous": null,
+   "previousDate": null,
+   "status": "ok",
+   "current": 0.18,
+   "source": "tcgplayer",
+   "native": 0.23,
+   "currency": "USD",
+   "basis": "Holofoil",
+   "updated": "2026-11-28"
+  },
+  "jp-energy-GRA": {
    "productId": 716947,
    "tcgName": "Basic Grass Energy",
    "url": "https://www.tcgplayer.com/product/716947/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-grass-energy",
@@ -5577,7 +5611,7 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-special-LIG": {
+  "jp-energy-LIG": {
    "productId": 716948,
    "tcgName": "Basic Lightning Energy",
    "url": "https://www.tcgplayer.com/product/716948/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-lightning-energy",
@@ -5593,7 +5627,7 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-special-MET": {
+  "jp-energy-MET": {
    "productId": 716951,
    "tcgName": "Basic Metal Energy",
    "url": "https://www.tcgplayer.com/product/716951/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-metal-energy",
@@ -5609,7 +5643,7 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-special-PSY": {
+  "jp-energy-PSY": {
    "productId": 716952,
    "tcgName": "Basic Psychic Energy",
    "url": "https://www.tcgplayer.com/product/716952/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-psychic-energy",
@@ -5625,7 +5659,7 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-special-WAT": {
+  "jp-energy-WAT": {
    "productId": 716953,
    "tcgName": "Basic Water Energy",
    "url": "https://www.tcgplayer.com/product/716953/pokemon-japan-m6a-mega-expansion-30th-celebration-basic-water-energy",
@@ -5865,7 +5899,7 @@
    "basis": "Holofoil",
    "updated": "2026-11-28"
   },
-  "jp-pikachu-136-103": {
+  "jp-classic-136-103": {
    "productId": 716991,
    "tcgName": "Pikachu - 136/103",
    "url": "https://www.tcgplayer.com/product/716991/pokemon-japan-m6a-mega-expansion-30th-celebration-pikachu-136-103",

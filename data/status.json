@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-11-28T21:05:31.065Z",
+ "lastRun": "2026-11-28T21:08:56.133Z",
  "ok": true,
- "message": "Priced 362/365 cards",
- "matched": 365,
- "priced": 362,
+ "message": "Priced 364/367 cards",
+ "matched": 367,
+ "priced": 364,
  "unavailable": [
   "jp-special-R-RGB",
   "jp-special-G-RGB",
