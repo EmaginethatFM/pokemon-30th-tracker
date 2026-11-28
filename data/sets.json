@@ -18,5 +18,25 @@
   "color": "#54a0ff",
   "printedTotal": 0,
   "cardCount": 112
+ },
+ {
+  "id": "pbl",
+  "name": "Pitch Black",
+  "group": 24688,
+  "category": 3,
+  "language": "EN",
+  "color": "#ff6b9d",
+  "printedTotal": 84,
+  "cardCount": 120
+ },
+ {
+  "id": "cri",
+  "name": "Chaos Rising",
+  "group": 24655,
+  "category": 3,
+  "language": "EN",
+  "color": "#1dd1a1",
+  "printedTotal": 86,
+  "cardCount": 121
  }
 ]

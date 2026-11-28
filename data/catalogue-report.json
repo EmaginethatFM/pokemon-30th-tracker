@@ -1,11 +1,14 @@
 {
- "total": 620,
- "added": 518,
+ "total": 1037,
+ "added": 935,
  "requestError": null,
  "bySet": {
   "30th": 367,
+  "kr30": 176,
   "dlr": 141,
-  "mep": 112
+  "mep": 112,
+  "pbl": 120,
+  "cri": 121
  },
  "byCategory": {
   "en-main": 86,
@@ -23,9 +26,21 @@
   "jp-special": 3,
   "jp-classic": 30,
   "jp-energy": 8,
+  "kr-main": 63,
+  "kr-pikachu": 30,
+  "kr-ex": 12,
+  "kr-ir": 20,
+  "kr-sir": 10,
+  "kr-special": 3,
+  "kr-classic": 30,
+  "kr-energy": 8,
   "dlr-main": 103,
   "dlr-secret": 38,
-  "mep-main": 112
+  "mep-main": 112,
+  "pbl-main": 84,
+  "pbl-secret": 36,
+  "cri-main": 86,
+  "cri-secret": 35
  },
  "extraSets": [
   {
@@ -47,6 +62,26 @@
    "color": "#54a0ff",
    "printedTotal": 0,
    "cardCount": 112
+  },
+  {
+   "id": "pbl",
+   "name": "Pitch Black",
+   "group": 24688,
+   "category": 3,
+   "language": "EN",
+   "color": "#ff6b9d",
+   "printedTotal": 84,
+   "cardCount": 120
+  },
+  {
+   "id": "cri",
+   "name": "Chaos Rising",
+   "group": 24655,
+   "category": 3,
+   "language": "EN",
+   "color": "#1dd1a1",
+   "printedTotal": 86,
+   "cardCount": 121
   }
  ],
  "skipped": [
@@ -79,6 +114,7 @@
   "24451:Enamorus - 113 [Staff]",
   "24451:Magmortar - 112 [Staff]",
   "24451:Masquerain - 111 [Staff]",
-  "24451:Kommo-o - 114 [Staff]"
+  "24451:Kommo-o - 114 [Staff]",
+  "24655:Jumbo Ice Cream"
  ]
 }
