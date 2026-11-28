@@ -1,11 +1,17 @@
 {
- "lastSuccessfulUpdate": "2026-11-28T20:33:55.686Z",
+ "lastSuccessfulUpdate": "2026-11-28T20:48:40.888Z",
  "londonDate": "2026-11-28",
- "source": "TCGplayer Market Price (recent completed sales, Near Mint, ungraded) via TCGCSV",
+ "source": "English cards: Cardmarket 7-day average sale price (via TCGdex). Japanese cards: TCGplayer Market Price (recent completed sales, Near Mint, ungraded, via TCGCSV)",
  "tcgcsvUpdated": "2026-11-28T20:04:19+0000",
+ "tcgdexSets": [
+  "30th:30th Celebration"
+ ],
+ "tcgdexError": null,
  "fx": {
   "USD_GBP": 0.76211,
+  "EUR_GBP": 0.83504,
   "date": "2026-11-27",
+  "eurDate": "2026-11-27",
   "source": "ECB via frankfurter.dev"
  },
  "cards": {
@@ -15,13 +21,17 @@
    "url": "https://www.tcgplayer.com/product/716448/pokemon-me-30th-celebration-fuecoco-ex-015-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716448_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716448_200w.jpg",
+   "tcgdexId": "30th-015",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.27,
-   "usd": 0.36,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.34,
+   "source": "cardmarket",
+   "native": 0.41,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Fuecoco%20ex"
   },
   "en-ex-021-128": {
    "productId": 696676,
@@ -29,13 +39,17 @@
    "url": "https://www.tcgplayer.com/product/696676/pokemon-me-30th-celebration-greninja-ex-021-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696676_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696676_200w.jpg",
+   "tcgdexId": "30th-021",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.34,
-   "usd": 0.45,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.33,
+   "source": "cardmarket",
+   "native": 0.39,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Greninja%20ex"
   },
   "en-ex-053-128": {
    "productId": 712951,
@@ -43,13 +57,17 @@
    "url": "https://www.tcgplayer.com/product/712951/pokemon-me-30th-celebration-pikachu-ex-053-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/712951_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/712951_200w.jpg",
+   "tcgdexId": "30th-053",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.54,
-   "usd": 0.71,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.73,
+   "source": "cardmarket",
+   "native": 0.88,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Pikachu%20ex"
   },
   "en-ex-054-128": {
    "productId": 712952,
@@ -57,13 +75,17 @@
    "url": "https://www.tcgplayer.com/product/712952/pokemon-me-30th-celebration-pikachu-ex-054-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/712952_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/712952_200w.jpg",
+   "tcgdexId": "30th-054",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.55,
-   "usd": 0.72,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.8,
+   "source": "cardmarket",
+   "native": 0.96,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Pikachu%20ex"
   },
   "en-ex-064-128": {
    "productId": 716463,
@@ -71,13 +93,17 @@
    "url": "https://www.tcgplayer.com/product/716463/pokemon-me-30th-celebration-mewtwo-ex-064-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716463_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716463_200w.jpg",
+   "tcgdexId": "30th-064",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.46,
-   "usd": 0.6,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.49,
+   "source": "cardmarket",
+   "native": 0.59,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Mewtwo%20ex"
   },
   "en-ex-066-128": {
    "productId": 716465,
@@ -85,13 +111,17 @@
    "url": "https://www.tcgplayer.com/product/716465/pokemon-me-30th-celebration-mew-ex-066-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716465_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716465_200w.jpg",
+   "tcgdexId": "30th-066",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.81,
-   "usd": 1.06,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.94,
+   "source": "cardmarket",
+   "native": 1.13,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Mew%20ex"
   },
   "en-ex-070-128": {
    "productId": 696834,
@@ -99,13 +129,17 @@
    "url": "https://www.tcgplayer.com/product/696834/pokemon-me-30th-celebration-espeon-ex",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696834_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696834_200w.jpg",
+   "tcgdexId": "30th-070",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.42,
-   "usd": 0.55,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.4,
+   "source": "cardmarket",
+   "native": 0.48,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Espeon%20ex"
   },
   "en-ex-071-128": {
    "productId": 696677,
@@ -113,13 +147,17 @@
    "url": "https://www.tcgplayer.com/product/696677/pokemon-me-30th-celebration-sylveon-ex-071-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696677_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696677_200w.jpg",
+   "tcgdexId": "30th-071",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.45,
-   "usd": 0.59,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.38,
+   "source": "cardmarket",
+   "native": 0.45,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Sylveon%20ex"
   },
   "en-ex-090-128": {
    "productId": 716485,
@@ -127,13 +165,17 @@
    "url": "https://www.tcgplayer.com/product/716485/pokemon-me-30th-celebration-gengar-ex-090-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716485_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716485_200w.jpg",
+   "tcgdexId": "30th-090",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.65,
-   "usd": 0.85,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.73,
+   "source": "cardmarket",
+   "native": 0.87,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Gengar%20ex"
   },
   "en-ex-092-128": {
    "productId": 696835,
@@ -141,13 +183,17 @@
    "url": "https://www.tcgplayer.com/product/696835/pokemon-me-30th-celebration-umbreon-ex",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696835_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696835_200w.jpg",
+   "tcgdexId": "30th-092",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.53,
-   "usd": 0.7,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.46,
+   "source": "cardmarket",
+   "native": 0.55,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Umbreon%20ex"
   },
   "en-ex-102-128": {
    "productId": 716495,
@@ -155,13 +201,17 @@
    "url": "https://www.tcgplayer.com/product/716495/pokemon-me-30th-celebration-jirachi-ex-102-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716495_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716495_200w.jpg",
+   "tcgdexId": "30th-102",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.29,
-   "usd": 0.38,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.34,
+   "source": "cardmarket",
+   "native": 0.41,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Jirachi%20ex"
   },
   "en-ex-109-128": {
    "productId": 716502,
@@ -169,13 +219,17 @@
    "url": "https://www.tcgplayer.com/product/716502/pokemon-me-30th-celebration-salamence-ex-109-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716502_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716502_200w.jpg",
+   "tcgdexId": "30th-109",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.31,
-   "usd": 0.41,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.36,
+   "source": "cardmarket",
+   "native": 0.43,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Salamence%20ex"
   },
   "en-ex-157-128": {
    "productId": 696687,
@@ -183,13 +237,17 @@
    "url": "https://www.tcgplayer.com/product/696687/pokemon-me-30th-celebration-mewtwo-ex-157-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696687_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696687_200w.jpg",
+   "tcgdexId": "30th-157",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 16.8,
-   "usd": 22.05,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 22.19,
+   "source": "cardmarket",
+   "native": 26.57,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Mewtwo%20ex"
   },
   "en-ex-158-128": {
    "productId": 696688,
@@ -197,13 +255,17 @@
    "url": "https://www.tcgplayer.com/product/696688/pokemon-me-30th-celebration-mew-ex-158-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696688_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696688_200w.jpg",
+   "tcgdexId": "30th-158",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 24.3,
-   "usd": 31.88,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 25.31,
+   "source": "cardmarket",
+   "native": 30.31,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Mew%20ex"
   },
   "en-ir-129-128": {
    "productId": 716218,
@@ -211,13 +273,17 @@
    "url": "https://www.tcgplayer.com/product/716218/pokemon-me-30th-celebration-alolan-exeggutor-129-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716218_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716218_200w.jpg",
+   "tcgdexId": "30th-129",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.93,
-   "usd": 1.22,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 1.2,
+   "source": "cardmarket",
+   "native": 1.44,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Alolan%20Exeggutor"
   },
   "en-ir-130-128": {
    "productId": 716219,
@@ -225,13 +291,17 @@
    "url": "https://www.tcgplayer.com/product/716219/pokemon-me-30th-celebration-moltres-130-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716219_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716219_200w.jpg",
+   "tcgdexId": "30th-130",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 2.26,
-   "usd": 2.96,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.85,
+   "source": "cardmarket",
+   "native": 3.41,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Moltres"
   },
   "en-ir-131-128": {
    "productId": 696683,
@@ -239,13 +309,17 @@
    "url": "https://www.tcgplayer.com/product/696683/pokemon-me-30th-celebration-lapras-131-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696683_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696683_200w.jpg",
+   "tcgdexId": "30th-131",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 2.17,
-   "usd": 2.85,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.9,
+   "source": "cardmarket",
+   "native": 3.47,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Lapras"
   },
   "en-ir-132-128": {
    "productId": 716220,
@@ -253,13 +327,17 @@
    "url": "https://www.tcgplayer.com/product/716220/pokemon-me-30th-celebration-articuno-132-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716220_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716220_200w.jpg",
+   "tcgdexId": "30th-132",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 2.06,
-   "usd": 2.7,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.86,
+   "source": "cardmarket",
+   "native": 3.43,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Articuno"
   },
   "en-ir-133-128": {
    "productId": 716221,
@@ -267,13 +345,17 @@
    "url": "https://www.tcgplayer.com/product/716221/pokemon-me-30th-celebration-zapdos-133-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716221_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716221_200w.jpg",
+   "tcgdexId": "30th-133",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 1.91,
-   "usd": 2.51,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.92,
+   "source": "cardmarket",
+   "native": 3.5,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Zapdos"
   },
   "en-ir-134-128": {
    "productId": 716222,
@@ -281,13 +363,17 @@
    "url": "https://www.tcgplayer.com/product/716222/pokemon-me-30th-celebration-toxtricity-134-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716222_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716222_200w.jpg",
+   "tcgdexId": "30th-134",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.95,
-   "usd": 1.24,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 1.26,
+   "source": "cardmarket",
+   "native": 1.51,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Toxtricity"
   },
   "en-ir-135-128": {
    "productId": 716223,
@@ -295,13 +381,17 @@
    "url": "https://www.tcgplayer.com/product/716223/pokemon-me-30th-celebration-morpeko-135-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716223_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716223_200w.jpg",
+   "tcgdexId": "30th-135",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 1.56,
-   "usd": 2.05,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.07,
+   "source": "cardmarket",
+   "native": 2.48,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Morpeko"
   },
   "en-ir-136-128": {
    "productId": 696684,
@@ -309,13 +399,17 @@
    "url": "https://www.tcgplayer.com/product/696684/pokemon-me-30th-celebration-drifloon-136-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696684_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696684_200w.jpg",
+   "tcgdexId": "30th-136",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 1.37,
-   "usd": 1.8,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 1.4,
+   "source": "cardmarket",
+   "native": 1.68,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Drifloon"
   },
   "en-ir-137-128": {
    "productId": 716224,
@@ -323,13 +417,17 @@
    "url": "https://www.tcgplayer.com/product/716224/pokemon-me-30th-celebration-chandelure-137-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716224_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716224_200w.jpg",
+   "tcgdexId": "30th-137",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.85,
-   "usd": 1.12,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 1.04,
+   "source": "cardmarket",
+   "native": 1.25,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Chandelure"
   },
   "en-ir-138-128": {
    "productId": 696685,
@@ -337,13 +435,17 @@
    "url": "https://www.tcgplayer.com/product/696685/pokemon-me-30th-celebration-lycanroc-138-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696685_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696685_200w.jpg",
+   "tcgdexId": "30th-138",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.75,
-   "usd": 0.98,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.92,
+   "source": "cardmarket",
+   "native": 1.1,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Lycanroc"
   },
   "en-ir-139-128": {
    "productId": 714360,
@@ -351,13 +453,17 @@
    "url": "https://www.tcgplayer.com/product/714360/pokemon-me-30th-celebration-alolan-meowth-139-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/714360_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/714360_200w.jpg",
+   "tcgdexId": "30th-139",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 2.04,
-   "usd": 2.68,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.78,
+   "source": "cardmarket",
+   "native": 3.33,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Alolan%20Meowth"
   },
   "en-ir-140-128": {
    "productId": 716225,
@@ -365,13 +471,17 @@
    "url": "https://www.tcgplayer.com/product/716225/pokemon-me-30th-celebration-scraggy-140-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716225_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716225_200w.jpg",
+   "tcgdexId": "30th-140",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.75,
-   "usd": 0.99,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.84,
+   "source": "cardmarket",
+   "native": 1,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Scraggy"
   },
   "en-ir-141-128": {
    "productId": 716226,
@@ -379,13 +489,17 @@
    "url": "https://www.tcgplayer.com/product/716226/pokemon-me-30th-celebration-galarian-meowth-141-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716226_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716226_200w.jpg",
+   "tcgdexId": "30th-141",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 2.27,
-   "usd": 2.98,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.56,
+   "source": "cardmarket",
+   "native": 3.07,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Galarian%20Meowth"
   },
   "en-ir-142-128": {
    "productId": 716227,
@@ -393,13 +507,17 @@
    "url": "https://www.tcgplayer.com/product/716227/pokemon-me-30th-celebration-gholdengo-142-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716227_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716227_200w.jpg",
+   "tcgdexId": "30th-142",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.78,
-   "usd": 1.03,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.87,
+   "source": "cardmarket",
+   "native": 1.04,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Gholdengo"
   },
   "en-ir-143-128": {
    "productId": 717621,
@@ -407,13 +525,17 @@
    "url": "https://www.tcgplayer.com/product/717621/pokemon-me-30th-celebration-kommo-o-143-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/717621_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/717621_200w.jpg",
+   "tcgdexId": "30th-143",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 0.87,
-   "usd": 1.14,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 0.84,
+   "source": "cardmarket",
+   "native": 1,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Kommo-o"
   },
   "en-ir-144-128": {
    "productId": 714358,
@@ -421,13 +543,17 @@
    "url": "https://www.tcgplayer.com/product/714358/pokemon-me-30th-celebration-meowth-144-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/714358_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/714358_200w.jpg",
+   "tcgdexId": "30th-144",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 3.17,
-   "usd": 4.16,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 3.16,
+   "source": "cardmarket",
+   "native": 3.79,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Meowth"
   },
   "en-ir-145-128": {
    "productId": 696686,
@@ -435,13 +561,17 @@
    "url": "https://www.tcgplayer.com/product/696686/pokemon-me-30th-celebration-hisuian-zorua-145-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/696686_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/696686_200w.jpg",
+   "tcgdexId": "30th-145",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 1.62,
-   "usd": 2.12,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 2.09,
+   "source": "cardmarket",
+   "native": 2.5,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Hisuian%20Zorua"
   },
   "en-ir-146-128": {
    "productId": 716228,
@@ -449,13 +579,17 @@
    "url": "https://www.tcgplayer.com/product/716228/pokemon-me-30th-celebration-maushold-146-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716228_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716228_200w.jpg",
+   "tcgdexId": "30th-146",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 3.79,
-   "usd": 4.97,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 3.2,
+   "source": "cardmarket",
+   "native": 3.83,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Maushold"
   },
   "en-sir-147-128": {
    "productId": 716229,
@@ -463,13 +597,17 @@
    "url": "https://www.tcgplayer.com/product/716229/pokemon-me-30th-celebration-fuecoco-ex-147-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716229_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716229_200w.jpg",
+   "tcgdexId": "30th-147",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 7.29,
-   "usd": 9.57,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 8.88,
+   "source": "cardmarket",
+   "native": 10.64,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Fuecoco%20ex"
   },
   "en-sir-148-128": {
    "productId": 716230,
@@ -477,13 +615,17 @@
    "url": "https://www.tcgplayer.com/product/716230/pokemon-me-30th-celebration-greninja-ex-148-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716230_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716230_200w.jpg",
+   "tcgdexId": "30th-148",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 10.39,
-   "usd": 13.63,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 11.03,
+   "source": "cardmarket",
+   "native": 13.21,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Greninja%20ex"
   },
   "en-sir-149-128": {
    "productId": 712953,
@@ -491,13 +633,17 @@
    "url": "https://www.tcgplayer.com/product/712953/pokemon-me-30th-celebration-pikachu-ex-149-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/712953_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/712953_200w.jpg",
+   "tcgdexId": "30th-149",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 28.02,
-   "usd": 36.77,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 30.38,
+   "source": "cardmarket",
+   "native": 36.38,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Pikachu%20ex"
   },
   "en-sir-150-128": {
    "productId": 712954,
@@ -505,13 +651,17 @@
    "url": "https://www.tcgplayer.com/product/712954/pokemon-me-30th-celebration-pikachu-ex-150-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/712954_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/712954_200w.jpg",
+   "tcgdexId": "30th-150",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 32.23,
-   "usd": 42.29,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 33.38,
+   "source": "cardmarket",
+   "native": 39.98,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Pikachu%20ex"
   },
   "en-sir-151-128": {
    "productId": 717603,
@@ -519,13 +669,17 @@
    "url": "https://www.tcgplayer.com/product/717603/pokemon-me-30th-celebration-mewtwo-ex-151-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/717603_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/717603_200w.jpg",
+   "tcgdexId": "30th-151",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 26.23,
-   "usd": 34.42,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 30,
+   "source": "cardmarket",
+   "native": 35.93,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Mewtwo%20ex"
   },
   "en-sir-152-128": {
    "productId": 717605,
@@ -533,13 +687,17 @@
    "url": "https://www.tcgplayer.com/product/717605/pokemon-me-30th-celebration-mew-ex-152-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/717605_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/717605_200w.jpg",
+   "tcgdexId": "30th-152",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 54.51,
-   "usd": 71.52,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 58.34,
+   "source": "cardmarket",
+   "native": 69.87,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Mew%20ex"
   },
   "en-sir-153-128": {
    "productId": 716231,
@@ -547,13 +705,17 @@
    "url": "https://www.tcgplayer.com/product/716231/pokemon-me-30th-celebration-sylveon-ex-153-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716231_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716231_200w.jpg",
+   "tcgdexId": "30th-153",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 25.07,
-   "usd": 32.9,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 22.95,
+   "source": "cardmarket",
+   "native": 27.48,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Sylveon%20ex"
   },
   "en-sir-154-128": {
    "productId": 717610,
@@ -561,13 +723,17 @@
    "url": "https://www.tcgplayer.com/product/717610/pokemon-me-30th-celebration-gengar-ex-154-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/717610_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/717610_200w.jpg",
+   "tcgdexId": "30th-154",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 42.91,
-   "usd": 56.3,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 45.02,
+   "source": "cardmarket",
+   "native": 53.91,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Gengar%20ex"
   },
   "en-sir-155-128": {
    "productId": 716232,
@@ -575,13 +741,17 @@
    "url": "https://www.tcgplayer.com/product/716232/pokemon-me-30th-celebration-jirachi-ex-155-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716232_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716232_200w.jpg",
+   "tcgdexId": "30th-155",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 23.02,
-   "usd": 30.21,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 21.39,
+   "source": "cardmarket",
+   "native": 25.62,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Jirachi%20ex"
   },
   "en-sir-156-128": {
    "productId": 716233,
@@ -589,13 +759,17 @@
    "url": "https://www.tcgplayer.com/product/716233/pokemon-me-30th-celebration-salamence-ex-156-128",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716233_in_1000x1000.jpg",
    "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/716233_200w.jpg",
+   "tcgdexId": "30th-156",
    "previous": null,
    "previousDate": null,
    "status": "ok",
-   "current": 7.61,
-   "usd": 9.98,
-   "subType": "Holofoil",
-   "updated": "2026-11-28"
+   "current": 10.31,
+   "source": "cardmarket",
+   "native": 12.35,
+   "currency": "EUR",
+   "basis": "avg7",
+   "updated": "2026-11-28",
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Salamence%20ex"
   },
   "jp-ir-104-103": {
    "productId": 716906,
@@ -607,8 +781,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.56,
-   "usd": 2.05,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.05,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-105-103": {
@@ -621,8 +797,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.03,
-   "usd": 2.67,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.67,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-106-103": {
@@ -635,8 +813,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.16,
-   "usd": 2.83,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.83,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-107-103": {
@@ -649,8 +829,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.7,
-   "usd": 2.23,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.23,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-108-103": {
@@ -663,8 +845,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.81,
-   "usd": 2.38,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.38,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-109-103": {
@@ -677,8 +861,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.33,
-   "usd": 1.75,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 1.75,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-110-103": {
@@ -691,8 +877,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.06,
-   "usd": 2.7,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.7,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-111-103": {
@@ -705,8 +893,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.42,
-   "usd": 3.17,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 3.17,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-112-103": {
@@ -719,8 +909,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.36,
-   "usd": 1.78,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 1.78,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-113-103": {
@@ -733,8 +925,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.44,
-   "usd": 1.89,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 1.89,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-114-103": {
@@ -747,8 +941,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.72,
-   "usd": 2.26,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.26,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-115-103": {
@@ -761,8 +957,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.85,
-   "usd": 2.43,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.43,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-116-103": {
@@ -775,8 +973,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.28,
-   "usd": 1.68,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 1.68,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-117-103": {
@@ -789,8 +989,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.1,
-   "usd": 2.76,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.76,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-118-103": {
@@ -803,8 +1005,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.13,
-   "usd": 1.48,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 1.48,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-119-103": {
@@ -817,8 +1021,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.17,
-   "usd": 1.54,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 1.54,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-120-103": {
@@ -831,8 +1037,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.23,
-   "usd": 2.92,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.92,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-121-103": {
@@ -845,8 +1053,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 3.6,
-   "usd": 4.72,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 4.72,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-122-103": {
@@ -859,8 +1069,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.5,
-   "usd": 3.28,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 3.28,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-ir-123-103": {
@@ -873,8 +1085,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.57,
-   "usd": 3.37,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 3.37,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-124-103": {
@@ -887,8 +1101,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 7.18,
-   "usd": 9.42,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 9.42,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-125-103": {
@@ -901,8 +1117,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 8.13,
-   "usd": 10.67,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 10.67,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-126-103": {
@@ -915,8 +1133,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 25.92,
-   "usd": 34.01,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 34.01,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-127-103": {
@@ -929,8 +1149,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 29.66,
-   "usd": 38.92,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 38.92,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-128-103": {
@@ -943,8 +1165,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 14.12,
-   "usd": 18.53,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 18.53,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-129-103": {
@@ -957,8 +1181,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 30.83,
-   "usd": 40.45,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 40.45,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-130-103": {
@@ -971,8 +1197,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 15.74,
-   "usd": 20.65,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 20.65,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-131-103": {
@@ -985,8 +1213,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 24.97,
-   "usd": 32.76,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 32.76,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-132-103": {
@@ -999,8 +1229,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 14.24,
-   "usd": 18.69,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 18.69,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "jp-sir-133-103": {
@@ -1013,8 +1245,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 7.1,
-   "usd": 9.32,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 9.32,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-58-102": {
@@ -1027,8 +1261,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 9.2,
-   "usd": 12.07,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 12.07,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-4-102": {
@@ -1041,8 +1277,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 95.77,
-   "usd": 125.66,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 125.66,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-18-132": {
@@ -1055,8 +1293,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 2.75,
-   "usd": 3.61,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 3.61,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-69-132": {
@@ -1069,8 +1309,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 3.8,
-   "usd": 4.98,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 4.98,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-25-111": {
@@ -1083,8 +1325,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.75,
-   "usd": 2.3,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.3,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-106-105": {
@@ -1097,8 +1341,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 11.76,
-   "usd": 15.43,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 15.43,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-149-147": {
@@ -1111,8 +1357,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 115.73,
-   "usd": 151.86,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 151.86,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-5-109": {
@@ -1125,8 +1373,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.9,
-   "usd": 2.49,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.49,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-19-109": {
@@ -1139,8 +1389,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 5,
-   "usd": 6.56,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 6.56,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-108-115": {
@@ -1153,8 +1405,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 5.6,
-   "usd": 7.35,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 7.35,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-11-113": {
@@ -1167,8 +1421,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 3.09,
-   "usd": 4.06,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 4.06,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-106-106": {
@@ -1181,8 +1437,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 5.08,
-   "usd": 6.66,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 6.66,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-43-146": {
@@ -1195,8 +1453,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.75,
-   "usd": 2.3,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.3,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-47-127": {
@@ -1209,8 +1469,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.94,
-   "usd": 2.54,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 2.54,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-94-102": {
@@ -1223,8 +1485,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 31.36,
-   "usd": 41.15,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 41.15,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-99-102": {
@@ -1237,8 +1501,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 10.83,
-   "usd": 14.21,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 14.21,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-100-102": {
@@ -1251,8 +1517,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 10.52,
-   "usd": 13.81,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 13.81,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-101-101": {
@@ -1265,8 +1533,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 7.02,
-   "usd": 9.21,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 9.21,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-85-124": {
@@ -1279,8 +1549,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 12.6,
-   "usd": 16.53,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 16.53,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-11-101": {
@@ -1293,8 +1565,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 3.93,
-   "usd": 5.16,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 5.16,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-106-160": {
@@ -1307,8 +1581,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 7.02,
-   "usd": 9.21,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 9.21,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-41-122": {
@@ -1321,8 +1597,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 5.17,
-   "usd": 6.78,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 6.78,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-89-149": {
@@ -1335,8 +1613,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 4.34,
-   "usd": 5.69,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 5.69,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-57-111": {
@@ -1349,8 +1629,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 1.39,
-   "usd": 1.82,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 1.82,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-33-181": {
@@ -1363,8 +1645,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 15,
-   "usd": 19.68,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 19.68,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-138-202": {
@@ -1377,8 +1661,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 3.86,
-   "usd": 5.06,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 5.06,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-050-185": {
@@ -1391,8 +1677,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 5.85,
-   "usd": 7.67,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 7.67,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-114-264": {
@@ -1405,8 +1693,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 12.54,
-   "usd": 16.46,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 16.46,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-123-172": {
@@ -1419,8 +1709,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 4.75,
-   "usd": 6.23,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 6.23,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   },
   "classic-203-193": {
@@ -1433,8 +1725,10 @@
    "previousDate": null,
    "status": "ok",
    "current": 49.29,
-   "usd": 64.68,
-   "subType": "Holofoil",
+   "source": "tcgplayer",
+   "native": 64.68,
+   "currency": "USD",
+   "basis": "Holofoil",
    "updated": "2026-11-28"
   }
  }
