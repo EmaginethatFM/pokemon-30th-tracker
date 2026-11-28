@@ -3,13 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/build-catalogue.mjs']
+    paths: ['scripts/build-catalogue.mjs', '.github/workflows/catalogue.yml']
   schedule:
     - cron: '17 * * * *'   # hourly: pick up sets requested in the app
 permissions:
   contents: write
 concurrency:
-  group: price-update
+  group: catalogue
   cancel-in-progress: false
 jobs:
   build:
