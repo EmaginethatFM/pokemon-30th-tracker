@@ -1,0 +1,54 @@
+name: Daily price update
+
+on:
+  schedule:
+    # GitHub cron runs in UTC. Two triggers cover both GMT (07:00 UTC) and BST (06:00 UTC);
+    # the script only runs once per UK day, at or after 07:00 Europe/London.
+    - cron: '2 6 * * *'
+    - cron: '2 7 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force an update now (ignores the 07:00 window)'
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ['data/cards.json', 'data/overrides.json', 'scripts/update-prices.mjs']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: price-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch prices
+        id: run
+        run: |
+          FLAG=""
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force }}" = "true" ]; then FLAG="--force"; fi
+          set +e
+          node scripts/update-prices.mjs $FLAG
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Commit price data
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add data/prices.json data/history.json data/status.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Price update $(TZ=Europe/London date +%F)"
+          git pull --rebase --autostash && git push
+      - name: Report failure
+        if: steps.run.outputs.code != '0'
+        run: |
+          echo "Price update failed — previous prices were kept. See data/status.json." && exit 1

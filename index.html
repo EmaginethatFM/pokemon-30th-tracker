@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>30th Celebration Collection Tracker</title>
+  <meta name="description" content="Track your Pokémon TCG 30th Celebration collection with daily market values in pounds.">
+  <meta name="theme-color" content="#07080f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="30th Tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="medallion" aria-hidden="true"><span>30</span></div>
+      <div>
+        <p class="eyebrow">Pokémon TCG · 30th Celebration</p>
+        <h1>Collection Tracker</h1>
+        <p class="sub" id="priceStamp">Loading prices…</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="dashboard" aria-label="My collection">
+      <div class="stat stat-hero">
+        <span class="label">Collection value</span>
+        <span class="value gold" id="sValue">£0.00</span>
+        <span class="delta" id="sDelta">—</span>
+      </div>
+      <div class="stat"><span class="label">Cards owned</span><span class="value" id="sOwned">0</span><span class="hint" id="sOwnedHint"></span></div>
+      <div class="stat"><span class="label">Still needed</span><span class="value" id="sNeeded">0</span><span class="hint">to complete</span></div>
+      <div class="stat"><span class="label">Completed</span><span class="value" id="sPct">0%</span>
+        <div class="bar"><i id="sPctBar"></i></div></div>
+      <div class="stat stat-mvp" id="sMvpWrap"><span class="label">Most valuable owned</span><span class="value small" id="sMvp">—</span><span class="hint" id="sMvpVal"></span></div>
+      <div class="stat"><span class="label">Complete collection worth</span><span class="value" id="sFull">—</span><span class="hint" id="sFullHint"></span></div>
+    </section>
+
+    <section class="cats" id="cats" aria-label="Progress by category"></section>
+
+    <section class="history-panel" aria-label="Collection value over time">
+      <div class="panel-head"><h2>My collection value over time</h2><span class="hint" id="histHint"></span></div>
+      <div id="valueChart" class="chart"></div>
+    </section>
+
+    <section class="toolbar" aria-label="Search and filters">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Search Pokémon or number…" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="seg" role="group" aria-label="Ownership" data-filter="own">
+        <button data-v="all" class="on">All</button><button data-v="owned">Owned</button><button data-v="missing">Not owned</button>
+      </div>
+      <div class="seg" role="group" aria-label="Language" data-filter="lang">
+        <button data-v="all" class="on">All</button><button data-v="EN">English</button><button data-v="JP">Japanese</button>
+      </div>
+      <select id="fCat" aria-label="Category"><option value="all">All categories</option></select>
+      <select id="fRarity" aria-label="Rarity"><option value="all">All rarities</option></select>
+      <select id="fSort" aria-label="Sort">
+        <option value="number">Sort: Card number</option>
+        <option value="high">Highest value</option>
+        <option value="low">Lowest value</option>
+        <option value="up">Biggest price increase</option>
+        <option value="down">Biggest price decrease</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </section>
+    <p class="count" id="count"></p>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+
+    <section class="backup" aria-label="Backup">
+      <h2>Backup &amp; restore</h2>
+      <p>Your collection saves automatically on this device. Export a backup to keep a copy, or to move your collection to another device.</p>
+      <div class="btns">
+        <button class="btn gold-btn" id="btnExport">Export backup</button>
+        <label class="btn" for="fileImport">Restore from backup</label>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        <button class="btn danger" id="btnReset">Clear collection</button>
+      </div>
+      <p class="fine" id="storageNote"></p>
+    </section>
+
+    <footer class="fine">
+      <p id="sourceNote">Prices: TCGplayer Market Price (based on recent completed sales of ungraded, Near Mint cards), converted to GBP with the day's ECB exchange rate. Unavailable prices are never estimated.</p>
+      <p>Fan-made tracker. Not affiliated with The Pokémon Company, Nintendo, Creatures or GAME FREAK. Card images from TCGplayer.</p>
+    </footer>
+  </main>
+
+  <dialog id="modal" aria-label="Card details">
+    <button class="close" id="modalClose" aria-label="Close">×</button>
+    <div class="modal-body" id="modalBody"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

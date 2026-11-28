@@ -1,0 +1,403 @@
+/* 30th Celebration Collection Tracker — front end.
+   Collection data lives in this device's browser storage (localStorage, with persistent-storage requested).
+   Prices are read from data/*.json, which the scheduled GitHub Action rewrites every morning at 07:00 UK time. */
+(() => {
+  'use strict';
+  const STORE_KEY = 'poke30.collection.v1';
+  const $ = (s, r = document) => r.querySelector(s);
+  const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+  const money = (v) => (typeof v === 'number' ? gbp.format(v) : '—');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const londonDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(d);
+  const niceDate = (iso, withTime) => {
+    if (!iso) return '—';
+    const d = iso.length === 10 ? new Date(iso + 'T12:00:00Z') : new Date(iso);
+    return d.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) });
+  };
+
+  let CATS = [], CARDS = [], BYID = {}, PRICES = { cards: {} }, HISTORY = {}, STATUS = {};
+  let col = loadCollection();
+  const ui = { q: '', own: 'all', lang: 'all', cat: 'all', rarity: 'all', sort: 'number' };
+
+  // ---------- storage ----------
+  function emptyCollection() { return { version: 1, qty: {}, snapshots: [], updatedAt: null }; }
+  function loadCollection() {
+    try {
+      const c = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (c && typeof c.qty === 'object') return { ...emptyCollection(), ...c };
+    } catch {}
+    return emptyCollection();
+  }
+  function saveCollection() {
+    col.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(col)); }
+    catch (e) { toast('Could not save — storage is full or blocked. Export a backup now.'); }
+  }
+  async function requestPersistence() {
+    const note = $('#storageNote');
+    try {
+      if (navigator.storage?.persist) {
+        const ok = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+        note.textContent = ok ? 'Persistent storage is on for this device — the browser won’t clear your collection automatically.'
+          : 'Tip: on iPhone/iPad, tap Share → “Add to Home Screen” and open the tracker from there so your collection is kept permanently. Export a backup from time to time.';
+      }
+    } catch {}
+  }
+
+  // ---------- data ----------
+  async function getJSON(path) {
+    const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`${path}: ${r.status}`);
+    return r.json();
+  }
+  async function load() {
+    const [cards, prices, history, status] = await Promise.all([
+      getJSON('data/cards.json'), getJSON('data/prices.json').catch(() => ({ cards: {} })),
+      getJSON('data/history.json').catch(() => ({})), getJSON('data/status.json').catch(() => ({})),
+    ]);
+    CATS = cards.categories; CARDS = cards.cards; PRICES = prices; HISTORY = history; STATUS = status;
+    CARDS.forEach((c, i) => { c.idx = i; c.cat = CATS.find((k) => k.id === c.category); BYID[c.id] = c; });
+  }
+  const price = (c) => PRICES.cards?.[c.id] || {};
+  const cur = (c) => (typeof price(c).current === 'number' ? price(c).current : null);
+  const change = (c) => { const p = price(c); return typeof p.current === 'number' && typeof p.previous === 'number' ? p.current - p.previous : null; };
+  const qty = (c) => col.qty[c.id] || 0;
+  const numKey = (c) => (c.category === 'classic' ? c.order : parseInt(c.number, 10));
+
+  // ---------- stats ----------
+  function computeStats() {
+    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0;
+    const cats = Object.fromEntries(CATS.map((k) => [k.id, { total: 0, owned: 0, value: 0 }]));
+    for (const c of CARDS) {
+      const q = qty(c), p = cur(c), pv = price(c).previous;
+      cats[c.category].total++;
+      if (p != null) full += p; else fullMissing++;
+      if (q > 0) {
+        owned++; copies += q; cats[c.category].owned++;
+        if (p != null) {
+          value += p * q; cats[c.category].value += p * q;
+          prevValue += (typeof pv === 'number' ? pv : p) * q; if (typeof pv === 'number') comparable = true;
+          if (!mvp || p > cur(mvp)) mvp = c;
+        } else ownedNoPrice++;
+      }
+    }
+    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, needed: CARDS.length - owned };
+  }
+
+  function recordSnapshot(stats) {
+    if (!PRICES.lastSuccessfulUpdate) return;
+    const today = londonDate();
+    const v = Math.round(stats.value * 100) / 100;
+    const s = col.snapshots, last = s[s.length - 1];
+    if (last && last[0] === today) { if (last[1] === v && last[2] === stats.copies) return; last[1] = v; last[2] = stats.copies; }
+    else s.push([today, v, stats.copies]);
+    saveCollection();
+  }
+
+  // ---------- render: dashboard ----------
+  function renderDashboard() {
+    const st = computeStats();
+    $('#sValue').textContent = money(st.value);
+    const d = st.value - st.prevValue, el = $('#sDelta');
+    if (st.comparable && Math.abs(d) >= 0.005) {
+      const pct = st.prevValue ? (d / st.prevValue) * 100 : 0;
+      el.className = 'delta ' + (d > 0 ? 'up' : 'down');
+      el.textContent = `${d > 0 ? '▲' : '▼'} ${money(Math.abs(d))} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%) since previous price update`;
+    } else { el.className = 'delta'; el.textContent = st.comparable ? 'No change since previous price update' : 'Change appears after the second daily price update'; }
+    if (st.ownedNoPrice) el.textContent += ` · ${st.ownedNoPrice} owned card${st.ownedNoPrice > 1 ? 's' : ''} without a price`;
+    $('#sOwned').textContent = `${st.owned} / ${CARDS.length}`;
+    $('#sOwnedHint').textContent = st.copies > st.owned ? `${st.copies} copies incl. ${st.copies - st.owned} duplicate${st.copies - st.owned > 1 ? 's' : ''}` : 'unique cards';
+    $('#sNeeded').textContent = st.needed;
+    const pct = CARDS.length ? (st.owned / CARDS.length) * 100 : 0;
+    $('#sPct').textContent = `${pct.toFixed(pct > 0 && pct < 10 ? 1 : 0)}%`;
+    $('#sPctBar').style.width = pct + '%';
+    $('#sMvp').textContent = st.mvp ? `${st.mvp.name} · ${st.mvp.number}` : '—';
+    $('#sMvpVal').textContent = st.mvp ? `${money(cur(st.mvp))} · ${st.mvp.cat.short}` : 'Tick a priced card to see it here';
+    $('#sFull').textContent = PRICES.lastSuccessfulUpdate ? money(st.full) : '—';
+    $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
+
+    $('#cats').innerHTML = CATS.map((k) => {
+      const c = st.cats[k.id], p = c.total ? (c.owned / c.total) * 100 : 0;
+      return `<button class="cat ${c.owned === c.total ? 'done' : ''} ${ui.cat === k.id ? 'on' : ''}" style="--c:${k.color}" data-cat="${k.id}" aria-pressed="${ui.cat === k.id}">
+        <div class="cat-top"><span>${esc(k.label)}</span><b>${c.owned}/${c.total}</b></div>
+        <div class="bar"><i style="width:${p}%"></i></div>
+        <div class="cat-sub"><span>${Math.round(p)}% complete</span><span>${money(c.value)}</span></div></button>`;
+    }).join('');
+    recordSnapshot(st);
+    renderValueChart();
+    return st;
+  }
+
+  function renderValueChart() {
+    const s = col.snapshots, box = $('#valueChart');
+    $('#histHint').textContent = s.length ? `${s.length} day${s.length > 1 ? 's' : ''} recorded · first ${niceDate(s[0][0])}` : '';
+    if (s.length < 2) { box.innerHTML = `<div class="empty">${s.length ? `Today: ${money(s[0][1])}. ` : ''}Your value history builds up day by day — open the tracker regularly and the chart will fill in.</div>`; return; }
+    box.innerHTML = lineChart(s.map((x) => [x[0], x[1]]), '#e8c15a');
+  }
+
+  function lineChart(points, color) {
+    const W = 600, H = 140, P = { l: 6, r: 6, t: 14, b: 22 };
+    const ys = points.map((p) => p[1]), min = Math.min(...ys), max = Math.max(...ys), span = max - min || 1;
+    const x = (i) => P.l + (i * (W - P.l - P.r)) / Math.max(points.length - 1, 1);
+    const y = (v) => P.t + (H - P.t - P.b) * (1 - (v - min) / span);
+    const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+    const id = 'g' + Math.random().toString(36).slice(2, 7);
+    const last = points[points.length - 1];
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Value chart from ${points[0][0]} to ${last[0]}">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${d}L${x(points.length - 1)},${H - P.b}L${x(0)},${H - P.b}Z" fill="url(#${id})"/>
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <circle cx="${x(points.length - 1)}" cy="${y(last[1])}" r="4" fill="${color}"/>
+      <text x="${P.l}" y="${H - 5}" fill="#a2a6bf" font-size="11">${esc(niceDate(points[0][0]))}</text>
+      <text x="${W - P.r}" y="${H - 5}" fill="#a2a6bf" font-size="11" text-anchor="end">${esc(niceDate(last[0]))}</text>
+      <text x="${W - P.r}" y="11" fill="#a2a6bf" font-size="11" text-anchor="end">high ${esc(money(max))} · low ${esc(money(min))}</text></svg>`;
+  }
+
+  // ---------- render: grid ----------
+  function visibleCards() {
+    const q = ui.q.trim().toLowerCase();
+    let list = CARDS.filter((c) => {
+      if (ui.own === 'owned' && !qty(c)) return false;
+      if (ui.own === 'missing' && qty(c)) return false;
+      if (ui.lang !== 'all' && c.language !== ui.lang) return false;
+      if (ui.cat !== 'all' && c.category !== ui.cat) return false;
+      if (ui.rarity !== 'all' && c.rarity !== ui.rarity) return false;
+      if (q && !`${c.name} ${c.number} ${c.originalSet || ''} ${c.rarity}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const nullsLast = (f, dir) => (a, b) => { const A = f(a), B = f(b); if (A == null && B == null) return a.idx - b.idx; if (A == null) return 1; if (B == null) return -1; return dir * (A - B) || a.idx - b.idx; };
+    const sorters = {
+      number: (a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || numKey(a) - numKey(b),
+      high: nullsLast(cur, -1), low: nullsLast(cur, 1), up: nullsLast(change, -1), down: nullsLast(change, 1),
+      name: (a, b) => a.name.localeCompare(b.name) || a.idx - b.idx,
+    };
+    return list.sort(sorters[ui.sort]);
+  }
+
+  function changeHTML(c) {
+    const ch = change(c), p = price(c);
+    if (ch == null) return '<span class="chg">—</span>';
+    if (Math.abs(ch) < 0.005) return '<span class="chg">no change</span>';
+    const pct = p.previous ? ` ${((ch / p.previous) * 100).toFixed(1)}%` : '';
+    return `<span class="chg ${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${money(Math.abs(ch))}${pct}</span>`;
+  }
+
+  function artHTML(c, big) {
+    const p = price(c);
+    const src = big ? p.image || p.imageSmall : p.imageSmall ? p.imageSmall.replace(/_200w\.jpg$/, '_400w.jpg') : null;
+    const ph = `<div class="ph">${esc(c.name)}<small>${esc(c.number)} · ${esc(c.cat.short)}<br>Image arrives with the first price update</small></div>`;
+    if (!src) return ph;
+    const fallback = p.imageSmall ? `this.onerror=null;this.src='${esc(p.imageSmall)}'` : `this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${JSON.stringify(c.name)}}))`;
+    return `<img src="${esc(src)}" alt="${esc(c.name)} ${esc(c.number)} ${esc(c.rarity)} card" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${fallback}">`;
+  }
+
+  function tileHTML(c) {
+    const q = qty(c), p = price(c), v = cur(c);
+    const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : `<span class="na">${PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
+    const prevLine = v != null ? (typeof p.previous === 'number' ? `Previous ${money(p.previous)} · ${niceDate(p.previousDate)}` : `Updated ${niceDate(p.updated)}`)
+      : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
+    return `<article class="tile ${q ? 'owned' : 'missing'}" data-id="${c.id}" style="--c:${c.cat.color}">
+      <span class="tick" aria-hidden="true">✓</span>
+      <div class="chips"><span class="chip">${c.language === 'JP' ? '🇯🇵 JP' : '🇬🇧 EN'}</span>${q > 1 ? `<span class="chip qty">×${q}</span>` : ''}</div>
+      <button class="art" data-open aria-label="View ${esc(c.name)} details">${artHTML(c)}</button>
+      <div class="meta">
+        <h3 class="name">${esc(c.name)}</h3>
+        <div class="line"><span>${esc(c.number)}</span>·<span class="rar">${esc(c.rarity)}</span></div>
+        ${c.originalSet ? `<div class="line">${esc(c.originalSet)} reprint</div>` : ''}
+        <div class="price">${priceLine}</div>
+        <div class="prev">${prevLine}</div>
+      </div>
+      <div class="ctl">
+        <label class="own"><input type="checkbox" data-own ${q ? 'checked' : ''} aria-label="Owned: ${esc(c.name)} ${esc(c.number)}"><span>Owned</span></label>
+        <div class="qtyc"><button data-minus aria-label="Remove one copy" ${q ? '' : 'disabled'}>−</button><span aria-label="Copies">${q}</span><button data-plus aria-label="Add a copy">+</button></div>
+      </div></article>`;
+  }
+
+  function renderGrid() {
+    const list = visibleCards();
+    $('#grid').innerHTML = list.length ? list.map(tileHTML).join('') : '<p class="count">No cards match these filters.</p>';
+    $('#count').textContent = `Showing ${list.length} of ${CARDS.length} cards`;
+  }
+
+  function refreshTile(id) {
+    const old = document.querySelector(`.tile[data-id="${id}"]`);
+    if (!old) return;
+    const visible = visibleCards().some((c) => c.id === id);
+    if (!visible) { old.remove(); $('#count').textContent = `Showing ${document.querySelectorAll('.tile').length} of ${CARDS.length} cards`; return; }
+    const t = document.createElement('div'); t.innerHTML = tileHTML(BYID[id]);
+    const fresh = t.firstElementChild;
+    const oldImg = old.querySelector('.art img'), newImg = fresh.querySelector('.art img');
+    if (oldImg && newImg && oldImg.src === newImg.src) newImg.replaceWith(oldImg); // avoid image flash
+    old.replaceWith(fresh);
+  }
+
+  // ---------- collection changes ----------
+  function setQty(id, n) {
+    const c = BYID[id], before = categoryComplete(c.category);
+    n = Math.max(0, Math.min(99, n));
+    if (n) col.qty[id] = n; else delete col.qty[id];
+    saveCollection();
+    refreshTile(id);
+    renderDashboard();
+    if ($('#modal').open && $('#modal').dataset.id === id) openModal(id);
+    if (!before && categoryComplete(c.category)) celebrate(c.cat);
+  }
+  const categoryComplete = (cat) => CARDS.filter((c) => c.category === cat).every((c) => qty(c) > 0);
+
+  // ---------- modal ----------
+  function openModal(id) {
+    const c = BYID[id], p = price(c), q = qty(c), h = HISTORY[id] || [];
+    const m = $('#modal'); m.dataset.id = id;
+    $('#modalBody').innerHTML = `
+      <div class="art" style="--c:${c.cat.color}">${artHTML(c, true)}</div>
+      <div>
+        <p class="eyebrow" style="color:${c.cat.color}">${esc(c.cat.label)}</p>
+        <h3>${esc(c.name)}</h3>
+        <div class="line">${esc(c.number)} · ${esc(c.rarity)} · ${c.language === 'JP' ? 'Japanese' : 'English'}${c.originalSet ? ` · originally ${esc(c.originalSet)}` : ''}</div>
+        <div class="kv">
+          <div><span>Current value</span><b>${cur(c) != null ? money(cur(c)) : 'Unavailable'}</b></div>
+          <div><span>Previous value</span><b>${typeof p.previous === 'number' ? money(p.previous) : '—'}</b><span>${p.previousDate ? niceDate(p.previousDate) : ''}</span></div>
+          <div><span>Change</span><b>${changeHTML(c)}</b></div>
+          <div><span>Last updated</span><b style="font-size:15px">${niceDate(p.updated)}</b></div>
+          <div><span>Copies owned</span><b>${q}</b></div>
+          <div><span>Your copies worth</span><b>${cur(c) != null ? money(cur(c) * q) : '—'}</b></div>
+        </div>
+        ${p.status === 'unavailable' ? `<p class="fine">${esc(p.reason || 'No market price available')}.${p.lastKnown != null ? ` Last known value ${money(p.lastKnown)} on ${niceDate(p.lastKnownDate)}.` : ''}</p>` : ''}
+        <h2 style="margin-top:8px">Price history</h2>
+        <div class="chart">${h.length >= 2 ? lineChart(h, c.cat.color) : `<div class="empty">${h.length ? `One data point so far (${money(h[0][1])} on ${niceDate(h[0][0])}). ` : ''}History grows with each daily update.</div>`}</div>
+        <div class="ctl" style="justify-content:flex-start;gap:14px;margin-top:12px">
+          <label class="own"><input type="checkbox" data-own data-id="${id}" ${q ? 'checked' : ''}> Owned</label>
+          <div class="qtyc"><button data-minus data-id="${id}" ${q ? '' : 'disabled'} aria-label="Remove one copy">−</button><span>${q}</span><button data-plus data-id="${id}" aria-label="Add a copy">+</button></div>
+        </div>
+        <p class="fine">${p.usd ? `US market price $${p.usd.toFixed(2)} (${esc(p.subType || '')}) × ${PRICES.fx?.USD_GBP?.toFixed(4)} USD→GBP. ` : ''}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">View on TCGplayer ↗</a>` : ''}</p>
+      </div>`;
+    if (!m.open) m.showModal();
+  }
+
+  // ---------- backup ----------
+  function exportBackup() {
+    const data = { app: 'poke30-tracker', version: 1, exportedAt: new Date().toISOString(), collection: col,
+      cards: CARDS.filter((c) => qty(c)).map((c) => ({ id: c.id, name: c.name, number: c.number, language: c.language, qty: qty(c), valueGBP: cur(c) })) };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `30th-celebration-collection-${londonDate()}.json` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Backup downloaded');
+  }
+  async function importBackup(file) {
+    try {
+      const data = JSON.parse(await file.text());
+      const c = data.collection || data;
+      if (!c || typeof c.qty !== 'object') throw new Error('not a tracker backup');
+      const qtyClean = {};
+      for (const [id, n] of Object.entries(c.qty)) if (BYID[id] && Number.isInteger(n) && n > 0) qtyClean[id] = Math.min(n, 99);
+      const ownedNow = Object.keys(col.qty).length;
+      if (ownedNow && !confirm(`Replace your current collection (${ownedNow} cards) with this backup (${Object.keys(qtyClean).length} cards)?`)) return;
+      col = { ...emptyCollection(), qty: qtyClean, snapshots: Array.isArray(c.snapshots) ? c.snapshots.filter((s) => Array.isArray(s) && typeof s[0] === 'string') : [] };
+      saveCollection(); renderGrid(); renderDashboard();
+      toast(`Restored ${Object.keys(qtyClean).length} cards`);
+    } catch (e) { toast('That file isn’t a valid tracker backup'); }
+  }
+
+  // ---------- confetti ----------
+  function celebrate(cat) {
+    toast(`🎉 ${cat.label} complete!`, 4000);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cv = $('#confetti'), ctx = cv.getContext('2d'), dpr = devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+    const colors = ['#fff1b8', '#e8c15a', '#b8862a', cat.color, '#3ee08f', '#ff5a5f', '#3fd0ff', '#ffffff'];
+    const parts = Array.from({ length: 220 }, (_, i) => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
+      w: 6 + Math.random() * 7, h: 8 + Math.random() * 10, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: colors[i % colors.length], star: i % 7 === 0,
+    }));
+    const t0 = performance.now();
+    (function frame(t) {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      const life = (t - t0) / 1000;
+      for (const p of parts) {
+        p.vy += .38; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - life / 4); ctx.fillStyle = p.c;
+        if (p.star) { ctx.beginPath(); for (let k = 0; k < 10; k++) { const rad = k % 2 ? 4 : 9, a = (k * Math.PI) / 5; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)));
+        ctx.restore();
+      }
+      if (life < 4.2) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+    })(t0);
+  }
+
+  let toastTimer;
+  function toast(msg, ms = 2600) {
+    const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms);
+  }
+
+  // ---------- header status ----------
+  function renderStatus() {
+    const stamp = $('#priceStamp'), b = $('#banner');
+    if (PRICES.lastSuccessfulUpdate) {
+      stamp.textContent = `Prices updated ${niceDate(PRICES.lastSuccessfulUpdate, true)} · next update 07:00 UK time`;
+    } else stamp.textContent = 'Prices: waiting for the first scheduled update';
+    b.hidden = true; b.className = 'banner';
+    if (!PRICES.lastSuccessfulUpdate) {
+      b.hidden = false; b.textContent = 'No prices have been fetched yet. They appear automatically after the first update runs (it starts as soon as the app is set up, then every morning at 07:00 UK time). Until then every value shows as unavailable — nothing is estimated.';
+    } else if (STATUS.ok === false) {
+      b.hidden = false; b.classList.add('warn');
+      b.textContent = `The latest price update (${niceDate(STATUS.lastRun, true)}) failed: ${STATUS.message}. Showing the last successful prices from ${niceDate(PRICES.lastSuccessfulUpdate, true)}.`;
+    } else if (londonDate() > PRICES.londonDate && new Date().getUTCHours() >= 9) {
+      b.hidden = false; b.classList.add('warn');
+      b.textContent = `Today’s price update hasn’t arrived yet — showing prices from ${niceDate(PRICES.lastSuccessfulUpdate, true)}.`;
+    }
+    if (PRICES.fx) $('#sourceNote').textContent = `Prices: ${PRICES.source}. Converted at $1 = £${PRICES.fx.USD_GBP.toFixed(4)} (${PRICES.fx.source}, ${PRICES.fx.date}). Values are for one ungraded Near Mint copy; unavailable prices are never estimated.`;
+  }
+
+  // ---------- events ----------
+  function bind() {
+    const rarities = [...new Set(CARDS.map((c) => c.rarity))];
+    $('#fRarity').insertAdjacentHTML('beforeend', rarities.map((r) => `<option>${esc(r)}</option>`).join(''));
+    $('#fCat').insertAdjacentHTML('beforeend', CATS.map((k) => `<option value="${k.id}">${esc(k.label)}</option>`).join(''));
+    let qt; $('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { ui.q = e.target.value; renderGrid(); }, 120); });
+    document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      ui[seg.dataset.filter] = b.dataset.v; renderGrid();
+    }));
+    $('#fCat').addEventListener('change', (e) => { ui.cat = e.target.value; renderGrid(); renderDashboard(); });
+    $('#fRarity').addEventListener('change', (e) => { ui.rarity = e.target.value; renderGrid(); });
+    $('#fSort').addEventListener('change', (e) => { ui.sort = e.target.value; renderGrid(); });
+    $('#cats').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat]'); if (!b) return;
+      ui.cat = ui.cat === b.dataset.cat ? 'all' : b.dataset.cat; $('#fCat').value = ui.cat;
+      renderGrid(); renderDashboard();
+      $('.toolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    const handle = (e) => {
+      const el = e.target.closest('[data-own],[data-plus],[data-minus],[data-open]'); if (!el) return;
+      const id = el.dataset.id || el.closest('.tile')?.dataset.id; if (!id) return;
+      if (el.matches('[data-open]')) return openModal(id);
+      if (el.matches('[data-own]')) return setQty(id, el.checked ? Math.max(1, qty(BYID[id])) : 0);
+      if (el.matches('[data-plus]')) return setQty(id, qty(BYID[id]) + 1);
+      if (el.matches('[data-minus]')) return setQty(id, qty(BYID[id]) - 1);
+    };
+    $('#grid').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
+    $('#grid').addEventListener('change', handle);
+    $('#modalBody').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
+    $('#modalBody').addEventListener('change', handle);
+    $('#modalClose').addEventListener('click', () => $('#modal').close());
+    $('#modal').addEventListener('click', (e) => { if (e.target === $('#modal')) $('#modal').close(); });
+    $('#btnExport').addEventListener('click', exportBackup);
+    $('#fileImport').addEventListener('change', (e) => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
+    $('#btnReset').addEventListener('click', () => {
+      if (!Object.keys(col.qty).length) return toast('Your collection is already empty');
+      if (confirm('Clear your whole collection on this device? Export a backup first if you might want it back.')) { col = emptyCollection(); saveCollection(); renderGrid(); renderDashboard(); }
+    });
+    addEventListener('storage', (e) => { if (e.key === STORE_KEY) { col = loadCollection(); renderGrid(); renderDashboard(); } });
+    // Pick up the morning update if the app was left open.
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState !== 'visible') return;
+      try { const p = await getJSON('data/prices.json'); if (p.lastSuccessfulUpdate !== PRICES.lastSuccessfulUpdate) { await load(); renderStatus(); renderGrid(); renderDashboard(); } } catch {}
+    });
+  }
+
+  load().then(() => { bind(); renderStatus(); renderGrid(); renderDashboard(); requestPersistence(); })
+    .catch((e) => { $('#banner').hidden = false; $('#banner').className = 'banner warn'; $('#banner').textContent = 'Could not load the card list: ' + e.message; });
+})();
