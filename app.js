@@ -337,7 +337,7 @@
       <button class="art" data-open aria-label="View ${esc(c.name)} details">${artHTML(c)}</button>
       <div class="meta">
         <h3 class="name">${esc(c.name)}</h3>
-        <div class="line"><span>${esc(c.number)}</span>·<span class="rar">${esc(c.rarity)}</span></div>
+        <div class="line"><span>${esc(c.number)}</span>${/^(none|unknown)$/i.test(c.rarity) ? '' : `·<span class="rar">${esc(c.rarity)}</span>`}</div>
         ${c.originalSet ? `<div class="line">${esc(c.originalSet)} reprint</div>` : ''}
         <div class="price">${priceLine}</div>
         <div class="prev">${prevLine}</div>
