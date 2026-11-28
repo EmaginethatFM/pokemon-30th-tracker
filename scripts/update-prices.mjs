@@ -88,6 +88,45 @@ export function pickPrice(rows) {
   return row ? { usd: row.marketPrice, subType: row.subTypeName } : null; // listings (low/mid) are never used as a substitute
 }
 
+// ---------- Cardmarket via TCGdex (free, no key; Cardmarket data refreshed daily, EUR) ----------
+const TCGDEX = 'https://api.tcgdex.net/v2/en';
+async function loadTcgdexCards() {
+  const sets = await getJSON(`${TCGDEX}/sets`);
+  const wanted = sets.filter((s) => /30th\s*celebration/i.test(s.name));
+  const cards = [];
+  for (const s of wanted) {
+    const full = await getJSON(`${TCGDEX}/sets/${encodeURIComponent(s.id)}`);
+    for (const c of full.cards || []) cards.push({ ...c, setId: s.id, setName: s.name });
+  }
+  return { sets: wanted.map((s) => `${s.id}:${s.name}`), cards };
+}
+export function matchTcgdex(card, tcgdexCards) {
+  const want = normNum(card.number).split('/')[0];
+  const isClassic = card.category === 'classic';
+  const key = card.match || normName(card.name).split(' ')[0];
+  const pool = tcgdexCards.filter((c) => (isClassic ? /classic/i.test(c.setName) : !/classic/i.test(c.setName)));
+  const cands = pool.filter((c) => normNum(String(c.localId).replace(/^[A-Za-z]+/, '')) === want &&
+    normName(c.name).split(' ').includes(key));
+  return cands.length === 1 ? cands[0] : null;
+}
+// Cardmarket sale-based averages only (never the "low" listing price).
+export function pickCardmarket(cm) {
+  if (!cm) return null;
+  for (const f of ['avg7', 'avg30', 'trend']) if (typeof cm[f] === 'number' && cm[f] > 0) return { eur: cm[f], field: f, idProduct: cm.idProduct ?? null };
+  return null;
+}
+async function eurToGbp() {
+  const sources = [
+    ['https://api.frankfurter.dev/v1/latest?base=EUR&symbols=GBP', (j) => [j?.rates?.GBP, j?.date, 'ECB via frankfurter.dev']],
+    ['https://api.frankfurter.app/latest?from=EUR&to=GBP', (j) => [j?.rates?.GBP, j?.date, 'ECB via frankfurter.app']],
+    ['https://open.er-api.com/v6/latest/EUR', (j) => [j?.rates?.GBP, j?.time_last_update_utc, 'open.er-api.com']],
+  ];
+  for (const [url, pick] of sources) {
+    try { const [rate, date, source] = pick(await getJSON(url, 2)); if (typeof rate === 'number' && rate > 0.6 && rate < 1.1) return { rate, date, source }; } catch {}
+  }
+  throw new Error('No EUR→GBP exchange rate available — aborting so no price is guessed.');
+}
+
 const bigImage = (url) => (url ? url.replace(/_\d+w\.jpg$/, '_in_1000x1000.jpg') : null);
 
 async function main() {
@@ -108,6 +147,9 @@ async function main() {
 
   try {
     const fx = await usdToGbp();
+    const fxEur = await eurToGbp();
+    let tcgdex = { sets: [], cards: [] }, tcgdexError = null;
+    try { tcgdex = await loadTcgdexCards(); } catch (e) { tcgdexError = String(e.message || e); }
     const groups = [...new Set(catalogue.cards.map((c) => c.tcgGroupId))];
     const products = {}, priceRows = {};
     for (const g of groups) {
@@ -124,7 +166,7 @@ async function main() {
     } catch {}
 
     const out = {};
-    const report = { matched: 0, priced: 0, unavailable: [], unmatched: [], ambiguous: [] };
+    const report = { matched: 0, priced: 0, unavailable: [], unmatched: [], ambiguous: [], cardmarketUnmatched: [], cardmarketNoPrice: [], tcgplayerFallback: [] };
     for (const card of catalogue.cards) {
       const prev = prices.cards?.[card.id] || {};
       const prod = matchProduct(card, products[card.tcgGroupId], overrides);
@@ -137,7 +179,25 @@ async function main() {
       };
       if (!prod) report.unmatched.push(card.id); else report.matched++;
       if (prod?.ambiguous) report.ambiguous.push({ id: card.id, options: prod.ambiguous });
-      const p = prod ? pickPrice(priceRows[card.tcgGroupId][prod.productId]) : null;
+      let p = null;
+      if (card.language === 'EN') {
+        const td = matchTcgdex(card, tcgdex.cards);
+        if (!td) report.cardmarketUnmatched.push(card.id);
+        else {
+          entry.tcgdexId = td.id;
+          try {
+            const detail = await getJSON(`${TCGDEX}/cards/${encodeURIComponent(td.id)}`);
+            const cm = pickCardmarket(detail?.pricing?.cardmarket);
+            if (cm) p = { source: 'cardmarket', native: cm.eur, currency: 'EUR', field: cm.field, gbp: cm.eur * fxEur.rate, cmId: cm.idProduct };
+            else report.cardmarketNoPrice.push(card.id);
+          } catch { report.cardmarketNoPrice.push(card.id); }
+        }
+      }
+      if (!p && prod) {
+        const t = pickPrice(priceRows[card.tcgGroupId][prod.productId]);
+        if (t) p = { source: 'tcgplayer', native: t.usd, currency: 'USD', field: t.subType, gbp: t.usd * fx.rate };
+        if (t && card.language === 'EN') report.tcgplayerFallback.push(card.id);
+      }
 
       // Carry forward "previous" correctly: previous = last successful value from an earlier day.
       const prevIsEarlierDay = prev.updated && prev.updated !== today;
@@ -146,8 +206,9 @@ async function main() {
         : { previous: prev.previous ?? null, previousDate: prev.previousDate ?? null };
 
       if (p) {
-        const gbp = Math.round(p.usd * fx.rate * 100) / 100;
-        Object.assign(entry, base, { status: 'ok', current: gbp, usd: p.usd, subType: p.subType, updated: today });
+        const gbp = Math.round(p.gbp * 100) / 100;
+        Object.assign(entry, base, { status: 'ok', current: gbp, source: p.source, native: p.native, currency: p.currency, basis: p.field, updated: today,
+          cardmarketUrl: p.source === 'cardmarket' ? `https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}` : undefined });
         report.priced++;
         const h = (history[card.id] ||= []);
         const last = h[h.length - 1];
@@ -155,7 +216,7 @@ async function main() {
       } else {
         Object.assign(entry, base, {
           status: 'unavailable', current: null, updated: today,
-          reason: prod ? 'No TCGplayer market price (no recent completed sales)' : 'Card not yet listed on TCGplayer',
+          reason: card.language === 'EN' ? 'No recent Cardmarket or TCGplayer sales price' : prod ? 'No TCGplayer market price (no recent completed sales)' : 'Card not yet listed on TCGplayer',
           lastKnown: prev.current ?? prev.lastKnown ?? null,
           lastKnownDate: prev.current != null ? prev.updated : prev.lastKnownDate ?? null,
         });
@@ -166,8 +227,9 @@ async function main() {
 
     const newPrices = {
       lastSuccessfulUpdate: now.toISOString(), londonDate: today,
-      source: 'TCGplayer Market Price (recent completed sales, Near Mint, ungraded) via TCGCSV',
-      tcgcsvUpdated, fx: { USD_GBP: fx.rate, date: fx.date, source: fx.source }, cards: out,
+      source: 'English cards: Cardmarket 7-day average sale price (via TCGdex). Japanese cards: TCGplayer Market Price (recent completed sales, Near Mint, ungraded, via TCGCSV)',
+      tcgcsvUpdated, tcgdexSets: tcgdex.sets, tcgdexError,
+      fx: { USD_GBP: fx.rate, EUR_GBP: fxEur.rate, date: fx.date, eurDate: fxEur.date, source: fx.source }, cards: out,
     };
     await writeJSON('prices.json', newPrices);
     await writeJSON('history.json', history);

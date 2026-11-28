@@ -194,7 +194,7 @@
   function tileHTML(c) {
     const q = qty(c), p = price(c), v = cur(c);
     const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : `<span class="na">${PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
-    const prevLine = v != null ? (typeof p.previous === 'number' ? `Previous ${money(p.previous)} · ${niceDate(p.previousDate)}` : `Updated ${niceDate(p.updated)}`)
+    const prevLine = v != null ? (typeof p.previous === 'number' ? `Previous ${money(p.previous)} · ${niceDate(p.previousDate)}` : `${sourceTag(p) || 'Updated'} · ${niceDate(p.updated)}`)
       : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
     return `<article class="tile ${q ? 'owned' : 'missing'}" data-id="${c.id}" style="--c:${c.cat.color}">
       <span class="tick" aria-hidden="true">✓</span>
@@ -269,10 +269,18 @@
           <label class="own"><input type="checkbox" data-own data-id="${id}" ${q ? 'checked' : ''}> Owned</label>
           <div class="qtyc"><button data-minus data-id="${id}" ${q ? '' : 'disabled'} aria-label="Remove one copy">−</button><span>${q}</span><button data-plus data-id="${id}" aria-label="Add a copy">+</button></div>
         </div>
-        <p class="fine">${p.usd ? `US market price $${p.usd.toFixed(2)} (${esc(p.subType || '')}) × ${PRICES.fx?.USD_GBP?.toFixed(4)} USD→GBP. ` : ''}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">View on TCGplayer ↗</a>` : ''}</p>
+        <p class="fine">${sourceLine(p, c)}${p.cardmarketUrl ? ` <a href="${esc(p.cardmarketUrl)}" target="_blank" rel="noopener">Find on Cardmarket ↗</a> ·` : ''} ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">View on TCGplayer ↗</a>` : ''}</p>
       </div>`;
     if (!m.open) m.showModal();
   }
+
+  function sourceLine(p, c) {
+    const basis = { avg7: '7-day average sale price', avg30: '30-day average sale price', trend: 'trend price' };
+    if (p.source === 'cardmarket') return `Cardmarket ${basis[p.basis] || 'price'} €${p.native.toFixed(2)} × ${PRICES.fx?.EUR_GBP?.toFixed(4)} EUR→GBP.`;
+    if (p.source === 'tcgplayer' || p.usd) return `TCGplayer market price $${(p.native ?? p.usd).toFixed(2)} × ${PRICES.fx?.USD_GBP?.toFixed(4)} USD→GBP${c?.language === 'EN' ? ' (no Cardmarket sales price available)' : ''}.`;
+    return '';
+  }
+  const sourceTag = (p) => (p.source === 'cardmarket' ? 'Cardmarket' : p.source === 'tcgplayer' ? 'TCGplayer' : '');
 
   // ---------- backup ----------
   function exportBackup() {
@@ -347,7 +355,7 @@
       b.hidden = false; b.classList.add('warn');
       b.textContent = `Today’s price update hasn’t arrived yet — showing prices from ${niceDate(PRICES.lastSuccessfulUpdate, true)}.`;
     }
-    if (PRICES.fx) $('#sourceNote').textContent = `Prices: ${PRICES.source}. Converted at $1 = £${PRICES.fx.USD_GBP.toFixed(4)} (${PRICES.fx.source}, ${PRICES.fx.date}). Values are for one ungraded Near Mint copy; unavailable prices are never estimated.`;
+    if (PRICES.fx) $('#sourceNote').textContent = `Prices: ${PRICES.source}. Converted to pounds at €1 = £${(PRICES.fx.EUR_GBP ?? 0).toFixed(4)} and $1 = £${PRICES.fx.USD_GBP.toFixed(4)} (${PRICES.fx.source}). If an English card has no Cardmarket sales price, its TCGplayer price is used and labelled. Unavailable prices are never estimated.`;
   }
 
   // ---------- events ----------

@@ -17,3 +17,14 @@ assert.equal(pickPrice([{ subTypeName:'Holofoil', marketPrice: null, lowPrice: 5
 assert.deepEqual(londonParts(new Date('2026-07-01T06:30:00Z')), { date: '2026-07-01', hour: 7 }); // BST
 assert.deepEqual(londonParts(new Date('2026-12-01T06:30:00Z')), { date: '2026-12-01', hour: 6 }); // GMT
 console.log('all matcher tests passed');
+import { matchTcgdex, pickCardmarket } from '../scripts/update-prices.mjs';
+const td = [{ id:'x-147', localId:'147', name:'Fuecoco ex', setName:'30th Celebration' },
+  { id:'x-4', localId:'4', name:'Charizard', setName:'30th Celebration Classic Collection' },
+  { id:'x-064', localId:'064', name:'Mewtwo ex', setName:'30th Celebration' }];
+assert.equal(matchTcgdex({ number:'147/128', match:'fuecoco', category:'en-sir' }, td).id, 'x-147');
+assert.equal(matchTcgdex({ number:'4/102', name:'Charizard', category:'classic' }, td).id, 'x-4');
+assert.equal(matchTcgdex({ number:'064/128', match:'mew', category:'en-ex' }, td), null);
+assert.deepEqual(pickCardmarket({ low: 1, avg7: 12.5, trend: 14, idProduct: 9 }), { eur: 12.5, field: 'avg7', idProduct: 9 });
+assert.deepEqual(pickCardmarket({ low: 1, avg7: null, avg30: 0, trend: 14 }), { eur: 14, field: 'trend', idProduct: null });
+assert.equal(pickCardmarket({ low: 3 }), null); // listing price never used
+console.log('cardmarket tests passed');
