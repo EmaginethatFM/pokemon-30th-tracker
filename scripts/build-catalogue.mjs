@@ -65,6 +65,7 @@ const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 // Categories for an extra (non-30th) set: main set and secret rares, split at the printed set size.
 export function extraCategory(sid, number, total) {
+  if (!total) return `${sid}-main`; // promo sets have plain numbers (e.g. 097) and no secret rares
   const n = first(number);
   return Number.isFinite(n) && n <= total ? `${sid}-main` : `${sid}-secret`;
 }
@@ -151,7 +152,7 @@ async function main() {
     const total = printedTotal([...prods.values()].map((p) => ext(p, 'Number')));
     x.printedTotal = total; x.cardCount = prods.size;
     const L = x.language === 'JP' ? ' (Japanese)' : '';
-    extraCats.push({ id: `${x.id}-main`, set: x.id, label: `${x.name}${L} — main set`, short: `${x.name} main`, color: x.color },
+    extraCats.push({ id: `${x.id}-main`, set: x.id, label: total ? `${x.name}${L} — main set` : `${x.name}${L}`, short: total ? `${x.name} main` : x.name, color: x.color },
                    { id: `${x.id}-secret`, set: x.id, label: `${x.name}${L} — secret rares`, short: `${x.name} secret`, color: '#e8c15a' });
     for (const [, p] of prods) {
       const number = ext(p, 'Number'), category = extraCategory(x.id, number, total);

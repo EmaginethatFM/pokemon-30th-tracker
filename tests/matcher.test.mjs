@@ -61,3 +61,6 @@ import { pickCardmarketReverse } from '../scripts/update-prices.mjs';
 assert.deepEqual(pickCardmarketReverse({ avg7: 0.06, 'avg7-holo': 0.25, 'low-holo': 0.02 }), { eur: 0.25, field: 'avg7-holo' });
 assert.equal(pickCardmarketReverse({ avg7: 0.06, 'low-holo': 0.02 }), null);
 console.log('reverse holo tests passed');
+assert.equal(printedTotal(['097', '001', '120']), 0);
+assert.equal(extraCategory('mep', '097', 0), 'mep-main');
+console.log('promo tests passed');
