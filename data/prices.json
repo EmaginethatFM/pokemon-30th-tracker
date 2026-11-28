@@ -1,5 +1,5 @@
 {
- "lastSuccessfulUpdate": "2026-11-28T21:29:31.185Z",
+ "lastSuccessfulUpdate": "2026-11-28T21:32:38.024Z",
  "londonDate": "2026-11-28",
  "source": "English cards: Cardmarket 7-day average sale price (via TCGdex). Japanese cards: TCGplayer Market Price (recent completed sales, Near Mint, ungraded, via TCGCSV)",
  "tcgcsvUpdated": "2026-11-28T20:04:19+0000",
@@ -7336,7 +7336,7 @@
    "currency": "EUR",
    "basis": "avg7",
    "updated": "2026-11-28",
-   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Legendary%20Summit"
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Legendary%20Summit%20(Left)"
   },
   "dlr-099-103": {
    "productId": 726552,
@@ -7849,7 +7849,7 @@
    "currency": "EUR",
    "basis": "avg7",
    "updated": "2026-11-28",
-   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Legendary%20Summit"
+   "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=Legendary%20Summit%20(Right)"
   },
   "dlr-095-103": {
    "productId": 726722,
