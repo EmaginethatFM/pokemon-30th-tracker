@@ -176,7 +176,7 @@
   const cur = (c) => (typeof price(c).current === 'number' ? price(c).current : null);
   const change = (c) => { const p = price(c); return typeof p.current === 'number' && typeof p.previous === 'number' ? p.current - p.previous : null; };
   const qty = (c) => col.qty[c.id] || 0;
-  const numKey = (c) => (c.category === 'classic' ? c.order : parseInt(c.number, 10));
+  const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); return Number.isFinite(n) ? n : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
 
   // ---------- stats ----------
   function computeStats() {

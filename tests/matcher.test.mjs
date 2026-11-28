@@ -28,3 +28,17 @@ assert.deepEqual(pickCardmarket({ low: 1, avg7: 12.5, trend: 14, idProduct: 9 })
 assert.deepEqual(pickCardmarket({ low: 1, avg7: null, avg30: 0, trend: 14 }), { eur: 14, field: 'trend', idProduct: null });
 assert.equal(pickCardmarket({ low: 3 }), null); // listing price never used
 console.log('cardmarket tests passed');
+import { categorise } from '../scripts/build-catalogue.mjs';
+const EN = { language: 'EN' }, JP = { language: 'JP' };
+assert.equal(categorise(EN, 'Exeggcute', '001/128', 'Common'), 'en-main');
+assert.equal(categorise(EN, 'Pikachu', '023/128', 'Pikachu Rare'), 'en-pikachu');
+assert.equal(categorise(EN, 'Pikachu ex', '053/128', 'Double Rare'), 'en-ex');
+assert.equal(categorise(EN, 'Mew', 'R/RGB', 'RGB Rare'), 'en-special');
+assert.equal(categorise(EN, 'Professor\'s Research', '120/128', 'Uncommon'), 'en-main');
+assert.equal(categorise(JP, 'Mew ex', '135/103', 'Futuristic Rare'), 'jp-ex');
+assert.equal(categorise(JP, 'Ditto', '121/103', 'Art Rare'), 'jp-ir');
+assert.equal(categorise(JP, 'Greninja ex', '125/103', 'Special Art Rare'), 'jp-sir');
+assert.equal(categorise(JP, 'Charizard', '137/103', 'Classic Collection'), 'jp-classic');
+assert.equal(categorise(JP, 'Lugia', '142/103', 'Holo Rare'), 'jp-classic');
+assert.equal(categorise({ language: 'EN', classic: true }, 'Charizard', '4/102', 'Classic Collection'), 'classic');
+console.log('catalogue tests passed');

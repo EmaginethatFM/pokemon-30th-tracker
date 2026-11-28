@@ -1,0 +1,27 @@
+name: Build full card list
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/build-catalogue.mjs']
+permissions:
+  contents: write
+concurrency:
+  group: price-update
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node tests/matcher.test.mjs
+      - run: node scripts/build-catalogue.mjs
+      - name: Price the new cards straight away
+        run: node scripts/update-prices.mjs --force
+      - run: |
+          git config user.name "price-bot"; git config user.email "price-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || (git commit -m "Build full 30th Celebration card list" && git pull --rebase --autostash && git push)
