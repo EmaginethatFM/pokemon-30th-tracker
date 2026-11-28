@@ -1,8 +1,8 @@
 {
- "lastSuccessfulUpdate": "2026-11-28T20:30:58.561Z",
+ "lastSuccessfulUpdate": "2026-11-28T20:33:55.686Z",
  "londonDate": "2026-11-28",
  "source": "TCGplayer Market Price (recent completed sales, Near Mint, ungraded) via TCGCSV",
- "tcgcsvUpdated": "Ahoy! CptSpaceToaster here! Your User-Agent has been blocked. Please review the usage guidelines https://tcgcsv.com/docs#usage-guidelines and identify your application by setting \"User-Agent\": \"Your-Application-Name/X.Y.Z\"",
+ "tcgcsvUpdated": "2026-11-28T20:04:19+0000",
  "fx": {
   "USD_GBP": 0.76211,
   "date": "2026-11-27",
@@ -402,19 +402,18 @@
    "updated": "2026-11-28"
   },
   "en-ir-143-128": {
-   "productId": null,
-   "tcgName": null,
-   "url": null,
-   "image": null,
-   "imageSmall": null,
+   "productId": 717621,
+   "tcgName": "Kommo-o - 143/128",
+   "url": "https://www.tcgplayer.com/product/717621/pokemon-me-30th-celebration-kommo-o-143-128",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/717621_in_1000x1000.jpg",
+   "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/717621_200w.jpg",
    "previous": null,
    "previousDate": null,
-   "status": "unavailable",
-   "current": null,
-   "updated": "2026-11-28",
-   "reason": "Card not yet listed on TCGplayer",
-   "lastKnown": null,
-   "lastKnownDate": null
+   "status": "ok",
+   "current": 0.87,
+   "usd": 1.14,
+   "subType": "Holofoil",
+   "updated": "2026-11-28"
   },
   "en-ir-144-128": {
    "productId": 714358,
@@ -809,19 +808,18 @@
    "updated": "2026-11-28"
   },
   "jp-ir-119-103": {
-   "productId": null,
-   "tcgName": null,
-   "url": null,
-   "image": null,
-   "imageSmall": null,
+   "productId": 719551,
+   "tcgName": "Kommo-o - 119/103",
+   "url": "https://www.tcgplayer.com/product/719551/pokemon-japan-m6a-mega-expansion-30th-celebration-kommo-o-119-103",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/719551_in_1000x1000.jpg",
+   "imageSmall": "https://tcgplayer-cdn.tcgplayer.com/product/719551_200w.jpg",
    "previous": null,
    "previousDate": null,
-   "status": "unavailable",
-   "current": null,
-   "updated": "2026-11-28",
-   "reason": "Card not yet listed on TCGplayer",
-   "lastKnown": null,
-   "lastKnownDate": null
+   "status": "ok",
+   "current": 1.17,
+   "usd": 1.54,
+   "subType": "Holofoil",
+   "updated": "2026-11-28"
   },
   "jp-ir-120-103": {
    "productId": 716921,
