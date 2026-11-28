@@ -57,3 +57,7 @@ const td2 = [{ id: 'me06-019', localId: '019', name: 'Arcanine', setName: 'Delta
   { id: '30th-019', localId: '019', name: 'Arcanine', setName: '30th Celebration', trackSet: '30th' }];
 assert.equal(matchTcgdex({ set: 'dlr', number: '019/103', name: 'Arcanine', category: 'dlr-main' }, td2).id, 'me06-019');
 console.log('multi-set tests passed');
+import { pickCardmarketReverse } from '../scripts/update-prices.mjs';
+assert.deepEqual(pickCardmarketReverse({ avg7: 0.06, 'avg7-holo': 0.25, 'low-holo': 0.02 }), { eur: 0.25, field: 'avg7-holo' });
+assert.equal(pickCardmarketReverse({ avg7: 0.06, 'low-holo': 0.02 }), null);
+console.log('reverse holo tests passed');

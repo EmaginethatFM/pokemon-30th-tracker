@@ -121,6 +121,12 @@ export function pickCardmarket(cm) {
   for (const f of ['avg7', 'avg30', 'trend']) if (typeof cm[f] === 'number' && cm[f] > 0) return { eur: cm[f], field: f, idProduct: cm.idProduct ?? null };
   return null;
 }
+// Cardmarket's reverse holo ("holo") sale-based averages.
+export function pickCardmarketReverse(cm) {
+  if (!cm) return null;
+  for (const f of ['avg7-holo', 'avg30-holo', 'trend-holo']) if (typeof cm[f] === 'number' && cm[f] > 0) return { eur: cm[f], field: f };
+  return null;
+}
 async function eurToGbp() {
   const sources = [
     ['https://api.frankfurter.dev/v1/latest?base=EUR&symbols=GBP', (j) => [j?.rates?.GBP, j?.date, 'ECB via frankfurter.dev']],
@@ -175,7 +181,7 @@ async function main() {
     } catch {}
 
     const out = {};
-    const report = { matched: 0, priced: 0, unavailable: [], unmatched: [], ambiguous: [], cardmarketUnmatched: [], cardmarketNoPrice: [], tcgplayerFallback: [] };
+    const report = { matched: 0, priced: 0, unavailable: [], unmatched: [], ambiguous: [], cardmarketUnmatched: [], cardmarketNoPrice: [], tcgplayerFallback: [], reversePriced: 0, reverseUnavailable: 0 };
     for (const card of catalogue.cards) {
       const prev = prices.cards?.[card.id] || {};
       const prod = matchProduct(card, products[card.tcgGroupId], overrides);
@@ -188,7 +194,7 @@ async function main() {
       };
       if (!prod) report.unmatched.push(card.id); else report.matched++;
       if (prod?.ambiguous) report.ambiguous.push({ id: card.id, options: prod.ambiguous });
-      let p = null;
+      let p = null, cmRaw = null;
       if (card.language === 'EN') {
         const td = matchTcgdex(card, tcgdex.cards);
         if (!td) report.cardmarketUnmatched.push(card.id);
@@ -196,7 +202,8 @@ async function main() {
           entry.tcgdexId = td.id;
           try {
             const detail = await getJSON(`${TCGDEX}/cards/${encodeURIComponent(td.id)}`);
-            const cm = pickCardmarket(detail?.pricing?.cardmarket);
+            cmRaw = detail?.pricing?.cardmarket || null;
+            const cm = pickCardmarket(cmRaw);
             if (cm) p = { source: 'cardmarket', native: cm.eur, currency: 'EUR', field: cm.field, gbp: cm.eur * fxEur.rate, cmId: cm.idProduct };
             else report.cardmarketNoPrice.push(card.id);
           } catch { report.cardmarketNoPrice.push(card.id); }
@@ -206,6 +213,35 @@ async function main() {
         const t = pickPrice(priceRows[card.tcgGroupId][prod.productId]);
         if (t) p = { source: 'tcgplayer', native: t.usd, currency: 'USD', field: t.subType, gbp: t.usd * fx.rate };
         if (t && card.language === 'EN') report.tcgplayerFallback.push(card.id);
+      }
+
+      // Reverse holo version (main-set cards). Only offered when TCGplayer lists it alongside a standard print.
+      const rows = prod ? (priceRows[card.tcgGroupId][prod.productId] || []) : [];
+      const hasReverse = rows.some((r) => r.subTypeName === 'Reverse Holofoil') && rows.some((r) => r.subTypeName !== 'Reverse Holofoil');
+      if (hasReverse) {
+        entry.hasReverse = true;
+        let rp = null;
+        const cmr = pickCardmarketReverse(cmRaw);
+        if (cmr) rp = { source: 'cardmarket', native: cmr.eur, currency: 'EUR', basis: cmr.field, gbp: cmr.eur * fxEur.rate };
+        else {
+          const row = rows.find((r) => r.subTypeName === 'Reverse Holofoil' && typeof r.marketPrice === 'number' && r.marketPrice > 0);
+          if (row) rp = { source: 'tcgplayer', native: row.marketPrice, currency: 'USD', basis: 'Reverse Holofoil', gbp: row.marketPrice * fx.rate };
+        }
+        const pr = prev.reverse || {};
+        const rBase = pr.updated && pr.updated !== today
+          ? { previous: pr.current ?? pr.previous ?? null, previousDate: pr.current != null ? pr.updated : pr.previousDate ?? null }
+          : { previous: pr.previous ?? null, previousDate: pr.previousDate ?? null };
+        if (rp) {
+          const g = Math.round(rp.gbp * 100) / 100;
+          entry.reverse = { ...rBase, status: 'ok', current: g, source: rp.source, native: rp.native, currency: rp.currency, basis: rp.basis, updated: today };
+          const h = (history[card.id + '#rh'] ||= []), last = h[h.length - 1];
+          if (last && last[0] === today) last[1] = g; else h.push([today, g]);
+          report.reversePriced++;
+        } else {
+          entry.reverse = { ...rBase, status: 'unavailable', current: null, updated: today, reason: 'No recent reverse holo sales price',
+            lastKnown: pr.current ?? pr.lastKnown ?? null, lastKnownDate: pr.current != null ? pr.updated : pr.lastKnownDate ?? null };
+          report.reverseUnavailable++;
+        }
       }
 
       // Carry forward "previous" correctly: previous = last successful value from an earlier day.

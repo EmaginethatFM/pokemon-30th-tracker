@@ -221,6 +221,17 @@ select {
 .qtyc button:disabled { color: #555a75; cursor: default; }
 .qtyc span { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* Reverse holo */
+.rev { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; padding: 6px 6px 6px 10px; border-radius: 12px;
+  background: linear-gradient(110deg, rgba(158,240,255,.07), rgba(199,125,255,.07)); border: 1px dashed rgba(158,240,255,.3); }
+.rev.on { border-style: solid; border-color: rgba(158,240,255,.7); background: linear-gradient(110deg, rgba(158,240,255,.18), rgba(199,125,255,.16)); }
+.rev-l { display: flex; flex-direction: column; font-size: 11px; font-weight: 600; color: #bfefff; line-height: 1.25; }
+.rev-l b { color: var(--text); font: 700 13px "Bricolage Grotesque", sans-serif; }
+.qtyc.sm button { width: 32px; height: 32px; font-size: 17px; } .qtyc.sm span { min-width: 16px; font-size: 13px; }
+.chip.rh { background: linear-gradient(110deg, #9ef0ff, #c77dff); color: #120a2b; border: 0; }
+.rev-box { margin: 6px 0 10px; padding: 12px; border-radius: 14px; border: 1px solid rgba(158,240,255,.35); background: rgba(158,240,255,.05); }
+.rev-box h2 { color: #bfefff; }
+
 /* Backup + footer */
 .backup { margin-top: 30px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .backup p { color: var(--muted); margin: 4px 0 12px; }

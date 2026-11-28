@@ -183,26 +183,34 @@
   const cur = (c) => (typeof price(c).current === 'number' ? price(c).current : null);
   const change = (c) => { const p = price(c); return typeof p.current === 'number' && typeof p.previous === 'number' ? p.current - p.previous : null; };
   const qty = (c) => col.qty[c.id] || 0;
+  const RH = '#rh';
+  const rqty = (c) => col.qty[c.id + RH] || 0;
+  const hasRev = (c) => !!price(c).hasReverse;
+  const rcur = (c) => (typeof price(c).reverse?.current === 'number' ? price(c).reverse.current : null);
+  const ownedAny = (c) => qty(c) > 0 || rqty(c) > 0;
   const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); return Number.isFinite(n) ? n : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
 
   // ---------- stats ----------
   function computeStats(scope = scopeCards()) {
-    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0;
+    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0, revTotal = 0, revOwned = 0;
     const cats = Object.fromEntries(CATS.map((k) => [k.id, { total: 0, owned: 0, value: 0 }]));
     for (const c of scope) {
       const q = qty(c), p = cur(c), pv = price(c).previous;
+      const rq = hasRev(c) ? rqty(c) : 0, rp = rcur(c), rpv = price(c).reverse?.previous;
       cats[c.category].total++;
       if (p != null) full += p; else fullMissing++;
-      if (q > 0) {
-        owned++; copies += q; cats[c.category].owned++;
-        if (p != null) {
-          value += p * q; cats[c.category].value += p * q;
-          prevValue += (typeof pv === 'number' ? pv : p) * q; if (typeof pv === 'number') comparable = true;
-          if (!mvp || p > cur(mvp)) mvp = c;
-        } else ownedNoPrice++;
+      if (hasRev(c)) { revTotal++; if (rq) revOwned++; }
+      if (q > 0 || rq > 0) { owned++; cats[c.category].owned++; }
+      for (const [n, v, pvv, isRev] of [[q, p, pv, false], [rq, rp, rpv, true]]) {
+        if (!n) continue;
+        copies += n;
+        if (v == null) { ownedNoPrice++; continue; }
+        value += v * n; cats[c.category].value += v * n;
+        prevValue += (typeof pvv === 'number' ? pvv : v) * n; if (typeof pvv === 'number') comparable = true;
+        if (!mvp || v > mvp.v) mvp = { c, v, isRev };
       }
     }
-    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, total: scope.length, needed: scope.length - owned };
+    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, revTotal, revOwned, total: scope.length, needed: scope.length - owned };
   }
 
   function recordSnapshot(stats) {
@@ -227,13 +235,13 @@
     } else { el.className = 'delta'; el.textContent = st.comparable ? 'No change since previous price update' : 'Change appears after the second daily price update'; }
     if (st.ownedNoPrice) el.textContent += ` · ${st.ownedNoPrice} owned card${st.ownedNoPrice > 1 ? 's' : ''} without a price`;
     $('#sOwned').textContent = `${st.owned} / ${st.total}`;
-    $('#sOwnedHint').textContent = st.copies > st.owned ? `${st.copies} copies incl. ${st.copies - st.owned} duplicate${st.copies - st.owned > 1 ? 's' : ''}` : 'unique cards';
+    $('#sOwnedHint').textContent = (st.copies > st.owned ? `${st.copies} copies in total` : 'unique cards') + (st.revTotal ? ` · ${st.revOwned}/${st.revTotal} reverse holos` : '');
     $('#sNeeded').textContent = st.needed;
     const pct = st.total ? (st.owned / st.total) * 100 : 0;
     $('#sPct').textContent = `${pct.toFixed(pct > 0 && pct < 10 ? 1 : 0)}%`;
     $('#sPctBar').style.width = pct + '%';
-    $('#sMvp').textContent = st.mvp ? `${st.mvp.name} · ${st.mvp.number}` : '—';
-    $('#sMvpVal').textContent = st.mvp ? `${money(cur(st.mvp))} · ${st.mvp.cat.short}` : 'Tick a priced card to see it here';
+    $('#sMvp').textContent = st.mvp ? `${st.mvp.c.name} · ${st.mvp.c.number}${st.mvp.isRev ? ' (reverse holo)' : ''}` : '—';
+    $('#sMvpVal').textContent = st.mvp ? `${money(st.mvp.v)} · ${st.mvp.c.cat.short}` : 'Tick a priced card to see it here';
     $('#sFull').textContent = PRICES.lastSuccessfulUpdate ? money(st.full) : '—';
     $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
 
@@ -279,8 +287,8 @@
   function visibleCards() {
     const q = ui.q.trim().toLowerCase();
     let list = scopeCards().filter((c) => {
-      if (ui.own === 'owned' && !qty(c)) return false;
-      if (ui.own === 'missing' && qty(c)) return false;
+      if (ui.own === 'owned' && !ownedAny(c)) return false;
+      if (ui.own === 'missing' && ownedAny(c)) return false;
       if (ui.lang !== 'all' && c.language !== ui.lang) return false;
       if (ui.cat !== 'all' && c.category !== ui.cat) return false;
       if (ui.rarity !== 'all' && c.rarity !== ui.rarity) return false;
@@ -318,9 +326,12 @@
     const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : `<span class="na">${PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
     const prevLine = v != null ? (typeof p.previous === 'number' ? `Previous ${money(p.previous)} · ${niceDate(p.previousDate)}` : `${sourceTag(p) || 'Updated'} · ${niceDate(p.updated)}`)
       : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
-    return `<article class="tile ${q ? 'owned' : 'missing'}" data-id="${c.id}" style="--c:${c.cat.color}">
+    const rq = rqty(c), rv = rcur(c), rp = p.reverse || {};
+    const revRow = hasRev(c) ? `<div class="rev ${rq ? 'on' : ''}"><span class="rev-l">✦ Reverse holo<b>${rv != null ? money(rv) : 'no price'}</b></span>
+        <div class="qtyc sm"><button data-minus data-v="rh" aria-label="Remove a reverse holo copy" ${rq ? '' : 'disabled'}>−</button><span aria-label="Reverse holo copies">${rq}</span><button data-plus data-v="rh" aria-label="Add a reverse holo copy">+</button></div></div>` : '';
+    return `<article class="tile ${q || rq ? 'owned' : 'missing'}" data-id="${c.id}" style="--c:${c.cat.color}">
       <span class="tick" aria-hidden="true">✓</span>
-      <div class="chips"><span class="chip">${c.language === 'JP' ? '🇯🇵 JP' : '🇬🇧 EN'}</span>${q > 1 ? `<span class="chip qty">×${q}</span>` : ''}</div>
+      <div class="chips"><span class="chip">${c.language === 'JP' ? '🇯🇵 JP' : '🇬🇧 EN'}</span>${q > 1 ? `<span class="chip qty">×${q}</span>` : ''}${rq ? `<span class="chip rh">✦ RH${rq > 1 ? ' ×' + rq : ''}</span>` : ''}</div>
       <button class="art" data-open aria-label="View ${esc(c.name)} details">${artHTML(c)}</button>
       <div class="meta">
         <h3 class="name">${esc(c.name)}</h3>
@@ -332,7 +343,7 @@
       <div class="ctl">
         <label class="own"><input type="checkbox" data-own ${q ? 'checked' : ''} aria-label="Owned: ${esc(c.name)} ${esc(c.number)}"><span>Owned</span></label>
         <div class="qtyc"><button data-minus aria-label="Remove one copy" ${q ? '' : 'disabled'}>−</button><span aria-label="Copies">${q}</span><button data-plus aria-label="Add a copy">+</button></div>
-      </div></article>`;
+      </div>${revRow}</article>`;
   }
 
   function renderGrid() {
@@ -354,17 +365,17 @@
   }
 
   // ---------- collection changes ----------
-  function setQty(id, n) {
-    const c = BYID[id], before = categoryComplete(c.category);
+  function setQty(id, n, variant) {
+    const c = BYID[id], before = categoryComplete(c.category), key = variant === 'rh' ? id + RH : id;
     n = Math.max(0, Math.min(99, n));
-    if (n) col.qty[id] = n; else delete col.qty[id];
+    if (n) col.qty[key] = n; else delete col.qty[key];
     saveCollection();
     refreshTile(id);
     renderDashboard();
     if ($('#modal').open && $('#modal').dataset.id === id) openModal(id);
     if (!before && categoryComplete(c.category)) celebrate(c.cat);
   }
-  const categoryComplete = (cat) => CARDS.filter((c) => c.category === cat).every((c) => qty(c) > 0);
+  const categoryComplete = (cat) => CARDS.filter((c) => c.category === cat).every(ownedAny);
 
   // ---------- modal ----------
   function openModal(id) {
@@ -385,6 +396,15 @@
           <div><span>Your copies worth</span><b>${cur(c) != null ? money(cur(c) * q) : '—'}</b></div>
         </div>
         ${p.status === 'unavailable' ? `<p class="fine">${esc(p.reason || 'No market price available')}.${p.lastKnown != null ? ` Last known value ${money(p.lastKnown)} on ${niceDate(p.lastKnownDate)}.` : ''}</p>` : ''}
+        ${hasRev(c) ? (() => { const r = p.reverse || {}, rq = rqty(c), rv = rcur(c), ch = typeof r.current === 'number' && typeof r.previous === 'number' ? r.current - r.previous : null;
+          return `<div class="rev-box"><h2>✦ Reverse holo</h2><div class="kv">
+            <div><span>Current value</span><b>${rv != null ? money(rv) : 'Unavailable'}</b></div>
+            <div><span>Previous value</span><b>${typeof r.previous === 'number' ? money(r.previous) : '—'}</b><span>${r.previousDate ? niceDate(r.previousDate) : ''}</span></div>
+            <div><span>Change</span><b>${ch == null ? '—' : Math.abs(ch) < 0.005 ? 'no change' : `<span class="${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${money(Math.abs(ch))}</span>`}</b></div>
+            <div><span>Copies owned</span><b>${rq}</b></div></div>
+            <div class="qtyc" style="display:inline-flex"><button data-minus data-v="rh" data-id="${id}" ${rq ? '' : 'disabled'} aria-label="Remove a reverse holo copy">−</button><span>${rq}</span><button data-plus data-v="rh" data-id="${id}" aria-label="Add a reverse holo copy">+</button></div>
+            <p class="fine">${r.source === 'cardmarket' ? `Cardmarket reverse holo average sale price €${r.native.toFixed(2)}` : r.source === 'tcgplayer' ? `TCGplayer reverse holo market price $${r.native.toFixed(2)}` : esc(r.reason || '')}</p>
+            ${(HISTORY[id + '#rh'] || []).length >= 2 ? `<div class="chart">${lineChart(HISTORY[id + '#rh'], '#9ef0ff')}</div>` : ''}</div>`; })() : ''}
         <h2 style="margin-top:8px">Price history</h2>
         <div class="chart">${h.length >= 2 ? lineChart(h, c.cat.color) : `<div class="empty">${h.length ? `One data point so far (${money(h[0][1])} on ${niceDate(h[0][0])}). ` : ''}History grows with each daily update.</div>`}</div>
         <div class="ctl" style="justify-content:flex-start;gap:14px;margin-top:12px">
@@ -407,7 +427,7 @@
   // ---------- backup ----------
   function exportBackup() {
     const data = { app: 'poke30-tracker', version: 1, exportedAt: new Date().toISOString(), collection: col,
-      cards: CARDS.filter((c) => qty(c)).map((c) => ({ id: c.id, name: c.name, number: c.number, language: c.language, qty: qty(c), valueGBP: cur(c) })) };
+      cards: CARDS.filter(ownedAny).map((c) => ({ id: c.id, set: setName(c.set), name: c.name, number: c.number, language: c.language, qty: qty(c), reverseHoloQty: rqty(c), valueGBP: cur(c), reverseHoloValueGBP: rcur(c) })) };
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `30th-celebration-${session?.username || 'collection'}-${londonDate()}.json` });
     document.body.appendChild(a); a.click(); a.remove();
@@ -420,7 +440,7 @@
       const c = data.collection || data;
       if (!c || typeof c.qty !== 'object') throw new Error('not a tracker backup');
       const qtyClean = {};
-      for (const [id, n] of Object.entries(c.qty)) if (BYID[id] && Number.isInteger(n) && n > 0) qtyClean[id] = Math.min(n, 99);
+      for (const [id, n] of Object.entries(c.qty)) if (BYID[id.replace(/#rh$/, '')] && Number.isInteger(n) && n > 0) qtyClean[id] = Math.min(n, 99);
       const ownedNow = Object.keys(col.qty).length;
       if (ownedNow && !confirm(`Replace your current collection (${ownedNow} cards) with this backup (${Object.keys(qtyClean).length} cards)?`)) return;
       col = { ...emptyCollection(), qty: qtyClean, snapshots: Array.isArray(c.snapshots) ? c.snapshots.filter((s) => Array.isArray(s) && typeof s[0] === 'string') : [] };
@@ -492,7 +512,7 @@
   function renderSetTabs() {
     const tabs = [...SETS.map((x) => [x.id, x.name + (x.language === 'JP' ? ' 🇯🇵' : '')]), ['all', 'All sets']];
     $('#setTabs').innerHTML = tabs.map(([id, name]) => {
-      const n = CARDS.filter((c) => (id === 'all' || c.set === id) && qty(c)).length, t = CARDS.filter((c) => id === 'all' || c.set === id).length;
+      const n = CARDS.filter((c) => (id === 'all' || c.set === id) && ownedAny(c)).length, t = CARDS.filter((c) => id === 'all' || c.set === id).length;
       return `<button class="settab ${ui.set === id ? 'on' : ''}" data-set="${id}"><b>${esc(name)}</b><small>${n}/${t}</small></button>`;
     }).join('') + '<button class="settab add" data-addset><b>＋ Add a set</b><small>any set</small></button>';
     $('#setEyebrow').textContent = ui.set === 'all' ? 'Pokémon TCG · All my sets' : `Pokémon TCG · ${setName(ui.set)}`;
@@ -553,9 +573,10 @@
       const el = e.target.closest('[data-own],[data-plus],[data-minus],[data-open]'); if (!el) return;
       const id = el.dataset.id || el.closest('.tile')?.dataset.id; if (!id) return;
       if (el.matches('[data-open]')) return openModal(id);
-      if (el.matches('[data-own]')) return setQty(id, el.checked ? Math.max(1, qty(BYID[id])) : 0);
-      if (el.matches('[data-plus]')) return setQty(id, qty(BYID[id]) + 1);
-      if (el.matches('[data-minus]')) return setQty(id, qty(BYID[id]) - 1);
+      const v = el.dataset.v, q = v === 'rh' ? rqty(BYID[id]) : qty(BYID[id]);
+      if (el.matches('[data-own]')) return setQty(id, el.checked ? Math.max(1, q) : 0, v);
+      if (el.matches('[data-plus]')) return setQty(id, q + 1, v);
+      if (el.matches('[data-minus]')) return setQty(id, q - 1, v);
     };
     $('#grid').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
     $('#grid').addEventListener('change', handle);
