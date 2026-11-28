@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-11-28T21:08:56.133Z",
+ "lastRun": "2026-11-28T21:20:29.407Z",
  "ok": true,
- "message": "Priced 364/367 cards",
- "matched": 367,
- "priced": 364,
+ "message": "Priced 505/508 cards",
+ "matched": 508,
+ "priced": 505,
  "unavailable": [
   "jp-special-R-RGB",
   "jp-special-G-RGB",
@@ -46,7 +46,19 @@
   "en-special-G-RGB",
   "en-special-B-RGB"
  ],
- "cardmarketNoPrice": [],
+ "cardmarketNoPrice": [
+  "dlr-055-103",
+  "dlr-090-103",
+  "dlr-094-103",
+  "dlr-099-103",
+  "dlr-101-103",
+  "dlr-126-103",
+  "dlr-095-103",
+  "dlr-098-103",
+  "dlr-132-103",
+  "dlr-133-103",
+  "dlr-134-103"
+ ],
  "tcgplayerFallback": [
   "classic-58-102",
   "classic-4-102",
@@ -80,9 +92,20 @@
   "classic-203-193",
   "en-special-R-RGB",
   "en-special-G-RGB",
-  "en-special-B-RGB"
+  "en-special-B-RGB",
+  "dlr-055-103",
+  "dlr-090-103",
+  "dlr-094-103",
+  "dlr-099-103",
+  "dlr-101-103",
+  "dlr-126-103",
+  "dlr-095-103",
+  "dlr-098-103",
+  "dlr-132-103",
+  "dlr-133-103",
+  "dlr-134-103"
  ],
- "tcgdexCardCount": 161,
+ "tcgdexCardCount": 302,
  "tcgdexOtherCards": [
   "30th/B:Mew",
   "30th/G:Mew",
