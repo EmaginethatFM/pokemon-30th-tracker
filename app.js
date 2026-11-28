@@ -312,18 +312,20 @@
     return `<span class="chg ${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${money(Math.abs(ch))}${pct}</span>`;
   }
 
+  const FLAG = { EN: '🇬🇧 EN', JP: '🇯🇵 JP', KR: '🇰🇷 KR' }, LANG = { EN: 'English', JP: 'Japanese', KR: 'Korean' };
   function artHTML(c, big) {
-    const p = price(c);
+    const borrowed = c.imageFrom && BYID[c.imageFrom];
+    const p = borrowed ? price(BYID[c.imageFrom]) : price(c);
     const src = big ? p.image || p.imageSmall : p.imageSmall ? p.imageSmall.replace(/_200w\.jpg$/, '_400w.jpg') : null;
     const ph = `<div class="ph">${esc(c.name)}<small>${esc(c.number)} · ${esc(c.cat.short)}<br>Image arrives with the first price update</small></div>`;
     if (!src) return ph;
     const fallback = p.imageSmall ? `this.onerror=null;this.src='${esc(p.imageSmall)}'` : `this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${JSON.stringify(c.name)}}))`;
-    return `<img src="${esc(src)}" alt="${esc(c.name)} ${esc(c.number)} ${esc(c.rarity)} card" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${fallback}">`;
+    return `${borrowed ? '<span class="borrowed">JP picture</span>' : ''}<img src="${esc(src)}" alt="${esc(c.name)} ${esc(c.number)} ${esc(c.rarity)} card" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${fallback}">`;
   }
 
   function tileHTML(c) {
     const q = qty(c), p = price(c), v = cur(c);
-    const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : `<span class="na">${PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
+    const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : `<span class="na">${p.noSource ? 'No Korean price source' : PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
     const prevLine = v != null ? (typeof p.previous === 'number' ? `Previous ${money(p.previous)} · ${niceDate(p.previousDate)}` : `${sourceTag(p) || 'Updated'} · ${niceDate(p.updated)}`)
       : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
     const rq = rqty(c), rv = rcur(c), rp = p.reverse || {};
@@ -331,7 +333,7 @@
         <div class="qtyc sm"><button data-minus data-v="rh" aria-label="Remove a reverse holo copy" ${rq ? '' : 'disabled'}>−</button><span aria-label="Reverse holo copies">${rq}</span><button data-plus data-v="rh" aria-label="Add a reverse holo copy">+</button></div></div>` : '';
     return `<article class="tile ${q || rq ? 'owned' : 'missing'}" data-id="${c.id}" style="--c:${c.cat.color}">
       <span class="tick" aria-hidden="true">✓</span>
-      <div class="chips"><span class="chip">${c.language === 'JP' ? '🇯🇵 JP' : '🇬🇧 EN'}</span>${q > 1 ? `<span class="chip qty">×${q}</span>` : ''}${rq ? `<span class="chip rh">✦ RH${rq > 1 ? ' ×' + rq : ''}</span>` : ''}</div>
+      <div class="chips"><span class="chip">${FLAG[c.language] || c.language}</span>${q > 1 ? `<span class="chip qty">×${q}</span>` : ''}${rq ? `<span class="chip rh">✦ RH${rq > 1 ? ' ×' + rq : ''}</span>` : ''}</div>
       <button class="art" data-open aria-label="View ${esc(c.name)} details">${artHTML(c)}</button>
       <div class="meta">
         <h3 class="name">${esc(c.name)}</h3>
@@ -386,7 +388,7 @@
       <div>
         <p class="eyebrow" style="color:${c.cat.color}">${esc(c.cat.label)}</p>
         <h3>${esc(c.name)}</h3>
-        <div class="line">${esc(c.number)} · ${esc(c.rarity)} · ${c.language === 'JP' ? 'Japanese' : 'English'}${c.originalSet ? ` · originally ${esc(c.originalSet)}` : ''}</div>
+        <div class="line">${esc(c.number)} · ${esc(c.rarity)} · ${LANG[c.language] || c.language}${c.originalSet ? ` · originally ${esc(c.originalSet)}` : ''}</div>
         <div class="kv">
           <div><span>Current value</span><b>${cur(c) != null ? money(cur(c)) : 'Unavailable'}</b></div>
           <div><span>Previous value</span><b>${typeof p.previous === 'number' ? money(p.previous) : '—'}</b><span>${p.previousDate ? niceDate(p.previousDate) : ''}</span></div>
@@ -510,7 +512,7 @@
     $('#fRarity').value = ui.rarity; $('#fCat').value = ui.cat;
   }
   function renderSetTabs() {
-    const tabs = [...SETS.map((x) => [x.id, x.name + (x.language === 'JP' ? ' 🇯🇵' : '')]), ['all', 'All sets']];
+    const tabs = [...SETS.map((x) => [x.id, x.name + ({ JP: ' 🇯🇵', KR: ' 🇰🇷' }[x.language] || '')]), ['all', 'All sets']];
     $('#setTabs').innerHTML = tabs.map(([id, name]) => {
       const n = CARDS.filter((c) => (id === 'all' || c.set === id) && ownedAny(c)).length, t = CARDS.filter((c) => id === 'all' || c.set === id).length;
       return `<button class="settab ${ui.set === id ? 'on' : ''}" data-set="${id}"><b>${esc(name)}</b><small>${n}/${t}</small></button>`;

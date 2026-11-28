@@ -161,10 +161,10 @@ async function main() {
     const fx = await usdToGbp();
     const fxEur = await eurToGbp();
     let tcgdex = { sets: [], cards: [] }, tcgdexError = null;
-    const trackedEn = (catalogue.sets || [{ id: '30th', name: '30th Celebration' }]).filter((x) => x.language !== 'JP');
+    const trackedEn = (catalogue.sets || [{ id: '30th', name: '30th Celebration' }]).filter((x) => !x.language || x.language === 'EN');
     try { tcgdex = await loadTcgdexCards(trackedEn); } catch (e) { tcgdexError = String(e.message || e); }
     const catOf = {};
-    for (const c of catalogue.cards) catOf[c.tcgGroupId] = c.tcgCategoryId ?? CATEGORY_FOR_GROUP[c.tcgGroupId] ?? 3;
+    for (const c of catalogue.cards) if (c.tcgGroupId) catOf[c.tcgGroupId] = c.tcgCategoryId ?? CATEGORY_FOR_GROUP[c.tcgGroupId] ?? 3;
     const groups = Object.keys(catOf).map(Number);
     const products = {}, priceRows = {};
     for (const g of groups) {
@@ -184,6 +184,12 @@ async function main() {
     const report = { matched: 0, priced: 0, unavailable: [], unmatched: [], ambiguous: [], cardmarketUnmatched: [], cardmarketNoPrice: [], tcgplayerFallback: [], reversePriced: 0, reverseUnavailable: 0 };
     for (const card of catalogue.cards) {
       const prev = prices.cards?.[card.id] || {};
+      if (!card.tcgGroupId) { // e.g. Korean cards: no price source; never estimated
+        out[card.id] = { status: 'unavailable', current: null, updated: today, noSource: true,
+          reason: card.language === 'KR' ? 'No reliable price source sells Korean cards' : 'No price source for this card' };
+        report.noSource = (report.noSource || 0) + 1;
+        continue;
+      }
       const prod = matchProduct(card, products[card.tcgGroupId], overrides);
       const entry = {
         productId: prod?.productId ?? null,

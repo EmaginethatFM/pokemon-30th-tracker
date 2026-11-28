@@ -125,6 +125,16 @@ async function main() {
     }
   }
 
+  // 1b. Korean 30th Celebration: same M6a list and numbering as Japanese. No price source sells Korean cards,
+  //     so these have no TCGplayer product; pictures borrow the Japanese card's image (labelled in the app).
+  const jpCards = [...current.cards, ...added].filter((c) => c.set === '30th' && c.language === 'JP');
+  for (const j of jpCards) {
+    added.push({ id: j.id.replace(/^jp-/, 'kr-'), set: 'kr30', category: j.category.replace(/^jp-/, 'kr-'), language: 'KR',
+      number: j.number, name: j.name, rarity: j.rarity, tcgGroupId: null, productId: null, imageFrom: j.id, generated: true });
+  }
+  const krCats = CATEGORIES.filter((k) => k.id.startsWith('jp-')).map((k) => ({ ...k, id: k.id.replace(/^jp-/, 'kr-'), set: 'kr30',
+    label: k.label.replace(/^Japanese/, 'Korean'), short: k.short.replace(/^JP/, 'KR') }));
+
   // 2. Extra sets requested in the app (stored in Supabase) — plus any already tracked
   const setsFile = path.join(ROOT, 'data', 'sets.json');
   let extra = []; try { extra = JSON.parse(await readFile(setsFile, 'utf8')); } catch {}
@@ -167,9 +177,9 @@ async function main() {
   const cards = [...current.cards, ...added];
   const base = CATEGORIES.filter((k) => cards.some((c) => c.category === k.id)).map((k) => ({ set: '30th', ...k }));
   const out = { ...current, set: 'Pokémon TCG collection tracker',
-    sets: [{ id: '30th', name: '30th Celebration' }, ...extra.map((x) => ({ id: x.id, name: x.name, language: x.language }))],
+    sets: [{ id: '30th', name: '30th Celebration' }, { id: 'kr30', name: '30th Celebration', language: 'KR' }, ...extra.map((x) => ({ id: x.id, name: x.name, language: x.language }))],
     verifiedAgainst: [...new Set([...(current.verifiedAgainst || []), 'TCGplayer product catalogue (via TCGCSV), complete set listings'])],
-    categories: [...base, ...extraCats.filter((k) => cards.some((c) => c.category === k.id))], cards };
+    categories: [...base, ...krCats.filter((k) => cards.some((c) => c.category === k.id)), ...extraCats.filter((k) => cards.some((c) => c.category === k.id))], cards };
   await writeFile(FILE, JSON.stringify(out, null, 1) + '\n');
   await writeFile(setsFile, JSON.stringify(extra, null, 1) + '\n');
   available.sort((a, b) => (b.d || '').localeCompare(a.d || ''));
