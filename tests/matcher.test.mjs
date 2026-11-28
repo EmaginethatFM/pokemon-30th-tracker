@@ -42,3 +42,10 @@ assert.equal(categorise(JP, 'Charizard', '137/103', 'Classic Collection'), 'jp-c
 assert.equal(categorise(JP, 'Lugia', '142/103', 'Holo Rare'), 'jp-classic');
 assert.equal(categorise({ language: 'EN', classic: true }, 'Charizard', '4/102', 'Classic Collection'), 'classic');
 console.log('catalogue tests passed');
+assert.equal(categorise(JP, 'Pikachu', '136/103', null), 'jp-classic');
+assert.equal(categorise(JP, 'Basic Fighting Energy', 'FIG', 'Futuristic Rare'), 'jp-energy');
+assert.equal(categorise(JP, 'Mew', 'B/RGB', 'RGB Rare'), 'jp-special');
+const NAC = /\b(booster|packs?|box|bundle|collection|blister|tins?|deck|sleeves?|code card|jumbo|oversized|prerelease|pre-release|staff|stamped|stamp)\b/i;
+for (const n of ['Victini', 'Basic Fighting Energy', 'Tinkaton']) assert.ok(!NAC.test(n), n);
+for (const n of ['30th Celebration Mini Tin [Mew]', '30th Celebration Booster Pack']) assert.ok(NAC.test(n), n);
+console.log('catalogue fixes passed');

@@ -13,7 +13,7 @@ const GROUPS = [
   { group: 24837, category: 3, language: 'EN', classic: true }, // ME: 30th Celebration Classic Collection
   { group: 24721, category: 85, language: 'JP' }, // M6a: MEGA Expansion 30th Celebration
 ];
-const NOT_A_CARD = /(booster|pack|box|bundle|collection|blister|tin|deck|sleeve|code card|jumbo|oversized|prerelease|pre-release|staff|stamp)/i;
+const NOT_A_CARD = /\b(booster|packs?|box|bundle|collection|blister|tins?|deck|sleeves?|code card|jumbo|oversized|prerelease|pre-release|staff|stamped|stamp)\b/i;
 
 export const CATEGORIES = [
   { id: 'en-main', label: 'English main set', short: 'EN main', color: '#7dd87d' },
@@ -30,6 +30,7 @@ export const CATEGORIES = [
   { id: 'jp-sir', label: 'Japanese Special Illustration Rares', short: 'JP SIR', color: '#ff7ac6' },
   { id: 'jp-special', label: 'Japanese Mew RGB Rares', short: 'JP RGB', color: '#b4a7ff' },
   { id: 'jp-classic', label: 'Japanese Classic Collection', short: 'JP Classic', color: '#d4a84a' },
+  { id: 'jp-energy', label: 'Japanese Basic Energy', short: 'JP Energy', color: '#8fb3c9' },
 ];
 
 const ext = (p, k) => (p.extendedData || []).find((e) => e.name === k)?.value ?? null;
@@ -42,13 +43,13 @@ export function categorise({ language, classic }, name, number, rarity) {
   const n = first(number), r = String(rarity || '').toLowerCase(), isEx = /\bex\b/i.test(name);
   const L = language === 'EN' ? 'en' : 'jp';
   if (classic) return 'classic';
+  if (/^basic .*energy$/i.test(name)) return `${L}-energy`;
   if (!Number.isFinite(n)) return `${L}-special`; // Mew R/G/B rares have letter "numbers"
-  if (r.includes('classic')) return `${L}-classic`;
+  if (r.includes('classic') || (language === 'JP' && n >= 136)) return `${L}-classic`;
   if (r.includes('special illustration') || r.includes('special art') || r === 'sar') return `${L}-sir`;
   if (r.includes('illustration') || r.includes('art rare') || r === 'ar') return `${L}-ir`;
   if (isEx || r.includes('futuristic')) return `${L}-ex`;
   if (/^pikachu$/i.test(name)) return `${L}-pikachu`;
-  if (language === 'JP' && n >= 136) return 'jp-classic';
   return `${L}-main`;
 }
 
@@ -60,6 +61,7 @@ async function getJSON(url) {
 
 async function main() {
   const current = JSON.parse(await readFile(FILE, 'utf8'));
+  current.cards = current.cards.filter((c) => !c.generated);
   const have = new Map(current.cards.map((c) => [`${c.tcgGroupId}|${normNum(c.number)}`, c]));
   const added = [], skipped = [];
   for (const g of GROUPS) {
@@ -78,7 +80,7 @@ async function main() {
       const number = ext(p, 'Number'), rarity = ext(p, 'Rarity') || 'Unknown', name = cleanName(p.name);
       const category = categorise(g, name, number, rarity);
       added.push({ id: `${category}-${number.replace(/\//g, '-')}`.replace(/[^A-Za-z0-9-]/g, ''), category, language: g.language,
-        number, name, rarity, tcgGroupId: g.group, productId: p.productId });
+        number, name, rarity, tcgGroupId: g.group, productId: p.productId, generated: true });
     }
   }
   const ids = new Set(current.cards.map((c) => c.id));
