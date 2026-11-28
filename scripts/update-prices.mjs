@@ -34,7 +34,7 @@ async function getJSON(url, tries = 3) {
   let lastErr;
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'poke30-tracker (github actions)' } });
+      const r = await fetch(url, { headers: { 'User-Agent': 'Poke30CollectionTracker/1.0.0 (+https://github.com/EmaginethatFM/pokemon-30th-tracker)' } });
       if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
       return await r.json();
     } catch (e) { lastErr = e; await new Promise((res) => setTimeout(res, 2000 * (i + 1))); }
@@ -118,7 +118,10 @@ async function main() {
       if (!products[g].length) throw new Error(`TCGCSV returned no products for group ${g}`);
     }
     let tcgcsvUpdated = null;
-    try { tcgcsvUpdated = (await (await fetch('https://tcgcsv.com/last-updated.txt')).text()).trim(); } catch {}
+    try {
+      const t = (await (await fetch('https://tcgcsv.com/last-updated.txt', { headers: { 'User-Agent': 'Poke30CollectionTracker/1.0.0' } })).text()).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(t)) tcgcsvUpdated = t;
+    } catch {}
 
     const out = {};
     const report = { matched: 0, priced: 0, unavailable: [], unmatched: [], ambiguous: [] };
