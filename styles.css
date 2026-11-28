@@ -91,6 +91,7 @@ body.locked { overflow: hidden; }
 .label { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .value { font-size: 26px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .value.small { font-size: 18px; white-space: normal; }
+.dashboard .stat:not(.stat-hero) .value { font-size: clamp(19px, 1.75vw, 26px); text-overflow: clip; }
 .stat-hero .value { font-size: clamp(32px, 4vw, 44px); }
 .gold { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hint { color: var(--muted); font-size: 12px; }
