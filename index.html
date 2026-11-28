@@ -29,6 +29,7 @@
         <h1>Collection Tracker</h1>
         <p class="sub" id="priceStamp">Loading prices…</p>
       </div>
+      <div class="who" id="who" hidden></div>
     </div>
   </header>
 
@@ -84,7 +85,7 @@
 
     <section class="backup" aria-label="Backup">
       <h2>Backup &amp; restore</h2>
-      <p>Your collection saves automatically on this device. Export a backup to keep a copy, or to move your collection to another device.</p>
+      <p id="backupText">Your collection saves automatically on this device. Export a backup to keep a copy, or to move your collection to another device.</p>
       <div class="btns">
         <button class="btn gold-btn" id="btnExport">Export backup</button>
         <label class="btn" for="fileImport">Restore from backup</label>
@@ -100,6 +101,23 @@
     </footer>
   </main>
 
+  <div id="auth" class="auth" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <form class="auth-card" id="authForm" autocomplete="on">
+      <div class="medallion" aria-hidden="true"><span>30</span></div>
+      <h2 id="authTitle">Who’s collecting?</h2>
+      <div class="seg" role="group" aria-label="Sign in or create account">
+        <button type="button" data-m="in" class="on">Sign in</button><button type="button" data-m="up">New account</button>
+      </div>
+      <label>Username<input id="aUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="e.g. emma"></label>
+      <label>Password<input id="aPass" name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+      <label id="aCodeRow" hidden>Family code<input id="aCode" name="family-code" autocomplete="off" autocapitalize="none" placeholder="Ask the account owner"></label>
+      <p class="auth-err" id="authErr" role="alert"></p>
+      <button class="btn gold-btn" id="aSubmit" type="submit">Sign in</button>
+      <button class="linkbtn" id="aGuest" type="button">Use on this device without signing in</button>
+      <p class="fine">No email or personal details needed.</p>
+    </form>
+  </div>
+
   <dialog id="modal" aria-label="Card details">
     <button class="close" id="modalClose" aria-label="Close">×</button>
     <div class="modal-body" id="modalBody"></div>
@@ -107,6 +125,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
+  <script src="config.js"></script>
   <script src="app.js" defer></script>
 </body>
 </html>

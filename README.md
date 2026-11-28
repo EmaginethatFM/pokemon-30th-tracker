@@ -30,7 +30,8 @@ GitHub Pages serves index.html + app.js  ──►  your browser (collection sav
 * **Currency:** USD is converted to GBP with the day's European Central Bank rate (frankfurter.dev, with fallbacks). If no rate can be fetched, the update stops and keeps the previous prices.
 * **No invented prices:** if a card has no market price, it's stored as `unavailable` and the app shows "Price unavailable". Asking prices from listings are never used as a substitute.
 * **Schedule:** GitHub's clock runs on UTC, so the workflow fires at 06:02 and 07:02 UTC. The script only runs once per UK day, at or after 07:00 Europe/London, so it works in both GMT and BST. GitHub can sometimes start scheduled jobs a few minutes late.
-* **Your collection:** stored in the browser on each device (localStorage, with persistent storage requested). No account, personal details or payment are needed. Use **Export backup** to keep a copy or to move your collection to another device.
+* **Prices by language:** English cards use **Cardmarket's** 7-day average sale price (from TCGdex, in EUR). Japanese cards use **TCGplayer's** market price (in USD). Both are converted to GBP with the day's ECB rate. If an English card has no Cardmarket sales price, its TCGplayer price is used instead and labelled as such.
+* **Accounts:** each collector signs in with a username and password. No email or personal details are needed. Collections are stored in a Supabase database (project `pokemon-tracker`, London region) and follow you to any device. New accounts need the family code. You can also use the tracker without signing in, in which case the collection is saved on that device only.
 
 ## Setup (one-off, about 5 minutes, free)
 
@@ -39,6 +40,13 @@ GitHub Pages serves index.html + app.js  ──►  your browser (collection sav
 3. (Only if the first run fails with a permission error) **Settings → Actions → General → Workflow permissions** → *Read and write permissions* → Save.
 4. **Actions → Daily price update → Run workflow** to fetch the first prices immediately. Every push to `data/cards.json` or the script also triggers a run.
 5. On iPhone or iPad, open the site in Safari → Share → **Add to Home Screen**. Opening it from the home-screen icon keeps your saved collection safe from Safari's automatic storage clean-up.
+
+## Accounts (Supabase)
+
+* `config.js` holds the project URL and the *publishable* key. Both are public by design.
+* The tables can't be read directly. The app can only call six functions (`tracker_sign_up`, `tracker_sign_in`, `tracker_get_collection`, `tracker_save_collection`, `tracker_sign_out`, `tracker_change_password`), and each one checks a password or a session token. Passwords are stored as bcrypt hashes. After 8 wrong passwords, the account is locked for 15 minutes.
+* To change the family code, run this in the Supabase SQL editor:
+  `update app_settings set value = extensions.crypt('new-code', extensions.gen_salt('bf', 10)) where key = 'family_code_hash';`
 
 ## Fixing a mismatched card
 

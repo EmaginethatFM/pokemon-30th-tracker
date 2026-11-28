@@ -1,0 +1,21 @@
+name: Sign-in service check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['config.js']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Call the sign-in service with a fake session (should answer "Signed out")
+        run: |
+          URL=$(grep -o "https://[a-z0-9]*\.supabase\.co" config.js)
+          KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" config.js)
+          OUT=$(curl -s -X POST "$URL/rest/v1/rpc/tracker_get_collection" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_token":"not-a-real-session"}')
+          echo "$OUT"
+          echo "$OUT" | grep -q '"P0002"' || (echo "Unexpected response" && exit 1)
+          OUT2=$(curl -s "$URL/rest/v1/profiles?select=*" -H "apikey: $KEY")
+          echo "Direct table read: $OUT2"
+          echo "$OUT2" | grep -q '^\[\]$\|permission denied\|42501' || (echo "Tables are readable — check RLS!" && exit 1)

@@ -233,6 +233,8 @@ async function main() {
     };
     await writeJSON('prices.json', newPrices);
     await writeJSON('history.json', history);
+    report.tcgdexCardCount = tcgdex.cards.length;
+    report.tcgdexOtherCards = tcgdex.cards.filter((c) => !/^\d+$/.test(String(c.localId)) || Number(c.localId) > 158).map((c) => `${c.setId}/${c.localId}:${c.name}`).slice(0, 80);
     await writeJSON('status.json', { lastRun: now.toISOString(), ok: true, message: `Priced ${report.priced}/${catalogue.cards.length} cards`, ...report });
     console.log(JSON.stringify({ today, fx, ...report }, null, 1));
   } catch (err) {

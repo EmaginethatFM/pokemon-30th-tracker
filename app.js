@@ -16,23 +16,137 @@
   };
 
   let CATS = [], CARDS = [], BYID = {}, PRICES = { cards: {} }, HISTORY = {}, STATUS = {};
+  const CFG = window.TRACKER_CONFIG || {};
+  const ACCOUNTS = !!(CFG.supabaseUrl && CFG.supabaseKey);
+  const SESSION_KEY = 'poke30.session.v1';
+  let session = loadSession();
   let col = loadCollection();
   const ui = { q: '', own: 'all', lang: 'all', cat: 'all', rarity: 'all', sort: 'number' };
 
   // ---------- storage ----------
   function emptyCollection() { return { version: 1, qty: {}, snapshots: [], updatedAt: null }; }
-  function loadCollection() {
-    try {
-      const c = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (c && typeof c.qty === 'object') return { ...emptyCollection(), ...c };
-    } catch {}
+  function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function setSession(v) { session = v; serverLoaded = false; dirty = false; clearTimeout(syncTimer); try { v ? localStorage.setItem(SESSION_KEY, JSON.stringify(v)) : localStorage.removeItem(SESSION_KEY); } catch {} }
+  function storeKey() { return session?.username ? `${STORE_KEY}.${session.username}` : STORE_KEY; }
+  function readStored(key) {
+    try { const c = JSON.parse(localStorage.getItem(key)); if (c && typeof c.qty === 'object') return { ...emptyCollection(), ...c }; } catch {}
     return emptyCollection();
   }
-  function saveCollection() {
+  function loadCollection() { return readStored(storeKey()); }
+  function saveCollection(opts = {}) {
     col.updatedAt = new Date().toISOString();
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(col)); }
-    catch (e) { toast('Could not save — storage is full or blocked. Export a backup now.'); }
+    try { localStorage.setItem(storeKey(), JSON.stringify(col)); }
+    catch (e) { toast('Could not save on this device — storage is full or blocked.'); }
+    if (session?.token && !opts.localOnly && serverLoaded) scheduleSync();
   }
+
+  // ---------- accounts & sync (Supabase) ----------
+  async function rpc(fn, args) {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+      method: 'POST', headers: { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+    });
+    const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch {}
+    if (!r.ok) { const e = new Error(j?.message || `Server error ${r.status}`); e.signedOut = j?.code === 'P0002'; throw e; }
+    if (j && typeof j === 'object' && j.error) throw new Error(j.error);
+    return j;
+  }
+  let syncTimer, syncing = false, dirty = false, serverLoaded = false;
+  const pendingKey = () => storeKey() + '.pending';
+  function setSync(state) {
+    const el = $('#syncState'); if (!el) return;
+    el.dataset.state = state;
+    el.textContent = { saved: '✓ Saved to your account', saving: 'Saving…', offline: 'Offline — will save when back online', local: 'Saved on this device only' }[state] || '';
+  }
+  function scheduleSync() { dirty = true; try { localStorage.setItem(pendingKey(), '1'); } catch {} setSync('saving'); clearTimeout(syncTimer); syncTimer = setTimeout(pushSync, 700); }
+  async function pushSync() {
+    if (!session?.token || syncing) return;
+    syncing = true; dirty = false;
+    try { await rpc('tracker_save_collection', { p_token: session.token, p_data: col }); if (!dirty) { setSync('saved'); try { localStorage.removeItem(pendingKey()); } catch {} } }
+    catch (e) { if (e.signedOut) { syncing = false; return signedOut(); } dirty = true; setSync('offline'); }
+    finally { syncing = false; if (dirty && navigator.onLine !== false && $('#syncState')?.dataset.state !== 'offline') scheduleSync(); }
+  }
+  async function pullFromServer({ offerMigration } = {}) {
+    if (!session?.token) return;
+    // Unsent changes from an earlier visit (e.g. made offline) win: send them instead of overwriting.
+    if (localStorage.getItem(pendingKey())) { serverLoaded = true; return pushSync(); }
+    if (serverLoaded && dirty) return;
+    try {
+      const r = await rpc('tracker_get_collection', { p_token: session.token });
+      const server = r?.data && typeof r.data.qty === 'object' ? { ...emptyCollection(), ...r.data } : emptyCollection();
+      const legacy = readStored(STORE_KEY);
+      const legacyCount = Object.keys(legacy.qty).length;
+      serverLoaded = true;
+      if (offerMigration && !Object.keys(server.qty).length && legacyCount && localStorage.getItem(STORE_KEY + '.movedTo') == null &&
+          confirm(`This device has ${legacyCount} card${legacyCount > 1 ? 's' : ''} saved from before you signed in. Add them to ${session.username}'s collection?`)) {
+        col = legacy; localStorage.setItem(STORE_KEY + '.movedTo', session.username);
+        saveCollection(); toast(`Moved ${legacyCount} cards into ${session.username}'s collection`);
+      } else { col = server; saveCollection({ localOnly: true }); setSync('saved'); }
+      renderGrid(); renderDashboard();
+    } catch (e) { if (e.signedOut) return signedOut(); setSync('offline'); }
+  }
+  function signedOut() { setSession(null); col = emptyCollection(); renderWho(); renderGrid(); renderDashboard(); showAuth('Please sign in again.'); }
+
+  function renderWho() {
+    const w = $('#who'); if (!w) return;
+    if (!ACCOUNTS) { w.hidden = true; return; }
+    w.hidden = false;
+    w.innerHTML = session?.username
+      ? `<details class="who-menu"><summary><span class="avatar">${esc(session.username[0].toUpperCase())}</span><span>${esc(session.username)}</span></summary>
+          <div class="who-pop"><p id="syncState" class="fine"></p>
+          <button class="btn" data-act="pw">Change password</button><button class="btn" data-act="switch">Switch collector</button><button class="btn danger" data-act="out">Sign out</button></div></details>`
+      : `<button class="btn gold-btn" data-act="signin">Sign in</button><span class="fine" id="syncState"></span>`;
+    if (session?.username) setSync(dirty ? 'saving' : 'saved'); else setSync('local');
+    $('#backupText').textContent = session?.username
+      ? `Signed in as ${session.username}: your collection saves to your account and appears on any device where you sign in. You can still export a backup copy.`
+      : 'Your collection is saved on this device only. Sign in to keep it in your account and use it on all your devices, or export a backup.';
+  }
+  let authMode = 'in';
+  function showAuth(msg) {
+    const a = $('#auth'); a.hidden = false; document.body.classList.add('locked');
+    setAuthMode(authMode); $('#authErr').textContent = msg || '';
+    setTimeout(() => $('#aUser').focus(), 50);
+  }
+  function hideAuth() { $('#auth').hidden = true; document.body.classList.remove('locked'); }
+  function setAuthMode(m) {
+    authMode = m;
+    document.querySelectorAll('#auth .seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+    $('#aCodeRow').hidden = m !== 'up';
+    $('#aPass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+    $('#aSubmit').textContent = m === 'up' ? 'Create account' : 'Sign in';
+  }
+  async function submitAuth(e) {
+    e.preventDefault();
+    const btn = $('#aSubmit'), err = $('#authErr'); err.textContent = ''; btn.disabled = true;
+    const u = $('#aUser').value.trim().toLowerCase(), pw = $('#aPass').value;
+    try {
+      const r = authMode === 'up'
+        ? await rpc('tracker_sign_up', { p_username: u, p_password: pw, p_family_code: $('#aCode').value.trim() })
+        : await rpc('tracker_sign_in', { p_username: u, p_password: pw });
+      setSession({ token: r.token, username: r.username });
+      $('#aPass').value = ''; $('#aCode').value = '';
+      col = loadCollection(); hideAuth(); renderWho(); renderGrid(); renderDashboard();
+      toast(authMode === 'up' ? `Welcome, ${r.username}! Your collection saves to your account.` : `Welcome back, ${r.username}`);
+      await pullFromServer({ offerMigration: true });
+    } catch (ex) { err.textContent = ex.message === 'Failed to fetch' ? 'Can’t reach the server — check your connection.' : ex.message; }
+    finally { btn.disabled = false; }
+  }
+  async function whoAction(act) {
+    if (act === 'signin') return showAuth();
+    if (act === 'out' || act === 'switch') {
+      if (dirty) await pushSync();
+      try { await rpc('tracker_sign_out', { p_token: session.token }); } catch {}
+      setSession(null); col = emptyCollection(); renderWho(); renderGrid(); renderDashboard();
+      authMode = 'in'; showAuth(act === 'switch' ? 'Sign in as the other collector.' : 'Signed out.');
+      return;
+    }
+    if (act === 'pw') {
+      const old = prompt('Current password'); if (old == null) return;
+      const nw = prompt('New password (at least 6 characters)'); if (nw == null) return;
+      try { await rpc('tracker_change_password', { p_token: session.token, p_old: old, p_new: nw }); toast('Password changed'); }
+      catch (e) { if (e.signedOut) return signedOut(); toast(e.message); }
+    }
+  }
+
   async function requestPersistence() {
     const note = $('#storageNote');
     try {
@@ -287,7 +401,7 @@
     const data = { app: 'poke30-tracker', version: 1, exportedAt: new Date().toISOString(), collection: col,
       cards: CARDS.filter((c) => qty(c)).map((c) => ({ id: c.id, name: c.name, number: c.number, language: c.language, qty: qty(c), valueGBP: cur(c) })) };
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `30th-celebration-collection-${londonDate()}.json` });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `30th-celebration-${session?.username || 'collection'}-${londonDate()}.json` });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('Backup downloaded');
@@ -396,16 +510,26 @@
     $('#fileImport').addEventListener('change', (e) => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
     $('#btnReset').addEventListener('click', () => {
       if (!Object.keys(col.qty).length) return toast('Your collection is already empty');
-      if (confirm('Clear your whole collection on this device? Export a backup first if you might want it back.')) { col = emptyCollection(); saveCollection(); renderGrid(); renderDashboard(); }
+      if (confirm(session?.username ? `Clear ${session.username}'s whole collection? Export a backup first if you might want it back.` : 'Clear your whole collection on this device? Export a backup first if you might want it back.')) { col = emptyCollection(); saveCollection(); renderGrid(); renderDashboard(); }
     });
-    addEventListener('storage', (e) => { if (e.key === STORE_KEY) { col = loadCollection(); renderGrid(); renderDashboard(); } });
+    addEventListener('storage', (e) => { if (e.key === storeKey()) { col = loadCollection(); renderGrid(); renderDashboard(); } });
+    $('#who').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) { e.preventDefault(); b.closest('details')?.removeAttribute('open'); whoAction(b.dataset.act); } });
+    $('#authForm').addEventListener('submit', submitAuth);
+    document.querySelectorAll('#auth .seg button').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.m)));
+    $('#aGuest').addEventListener('click', () => { setSession({ guest: true }); col = loadCollection(); hideAuth(); renderWho(); renderGrid(); renderDashboard(); });
+    addEventListener('online', () => { if (dirty) scheduleSync(); });
     // Pick up the morning update if the app was left open.
     document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState !== 'visible') return;
+      if (session?.token && serverLoaded && !dirty) pullFromServer();
       try { const p = await getJSON('data/prices.json'); if (p.lastSuccessfulUpdate !== PRICES.lastSuccessfulUpdate) { await load(); renderStatus(); renderGrid(); renderDashboard(); } } catch {}
     });
   }
 
-  load().then(() => { bind(); renderStatus(); renderGrid(); renderDashboard(); requestPersistence(); })
+  load().then(() => {
+    bind(); renderStatus(); renderWho(); renderGrid(); renderDashboard(); requestPersistence();
+    if (ACCOUNTS && session?.token) pullFromServer();
+    else if (ACCOUNTS && !session) showAuth();
+  })
     .catch((e) => { $('#banner').hidden = false; $('#banner').className = 'banner warn'; $('#banner').textContent = 'Could not load the card list: ' + e.message; });
 })();
