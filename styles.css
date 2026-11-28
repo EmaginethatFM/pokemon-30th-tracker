@@ -223,6 +223,8 @@ select {
 
 .borrowed { position: absolute; bottom: 8px; left: 8px; z-index: 2; font: 700 10px Inter, sans-serif; padding: 3px 7px; border-radius: 99px; background: rgba(7,8,15,.85); color: var(--muted); border: 1px solid rgba(255,255,255,.15); }
 
+.est { color: #ffd9a0; font-style: italic; } .est-line { color: #ffd9a0; margin-top: 2px; }
+
 /* Reverse holo */
 .rev { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; padding: 6px 6px 6px 10px; border-radius: 12px;
   background: linear-gradient(110deg, rgba(158,240,255,.07), rgba(199,125,255,.07)); border: 1px dashed rgba(158,240,255,.3); }

@@ -188,29 +188,34 @@
   const hasRev = (c) => !!price(c).hasReverse;
   const rcur = (c) => (typeof price(c).reverse?.current === 'number' ? price(c).reverse.current : null);
   const ownedAny = (c) => qty(c) > 0 || rqty(c) > 0;
+  // Korean cards have no market price; their guide is the identical Japanese card's real price (labelled, never in the main total).
+  const est = (c) => (c.language === 'KR' && c.imageFrom && BYID[c.imageFrom] ? cur(BYID[c.imageFrom]) : null);
+  const valueFor = (c) => cur(c) ?? est(c);
   const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); return Number.isFinite(n) ? n : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
 
   // ---------- stats ----------
   function computeStats(scope = scopeCards()) {
-    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0, revTotal = 0, revOwned = 0;
+    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0, revTotal = 0, revOwned = 0, estValue = 0, estCards = 0, estFull = 0;
     const cats = Object.fromEntries(CATS.map((k) => [k.id, { total: 0, owned: 0, value: 0 }]));
     for (const c of scope) {
       const q = qty(c), p = cur(c), pv = price(c).previous;
       const rq = hasRev(c) ? rqty(c) : 0, rp = rcur(c), rpv = price(c).reverse?.previous;
       cats[c.category].total++;
-      if (p != null) full += p; else fullMissing++;
+      const e = est(c);
+      if (p != null) full += p; else if (e != null) estFull += e; else fullMissing++;
+      if (e != null && q) { estValue += e * q; estCards++; }
       if (hasRev(c)) { revTotal++; if (rq) revOwned++; }
       if (q > 0 || rq > 0) { owned++; cats[c.category].owned++; }
       for (const [n, v, pvv, isRev] of [[q, p, pv, false], [rq, rp, rpv, true]]) {
         if (!n) continue;
         copies += n;
-        if (v == null) { ownedNoPrice++; continue; }
+        if (v == null) { if (!(isRev === false && e != null)) ownedNoPrice++; continue; }
         value += v * n; cats[c.category].value += v * n;
         prevValue += (typeof pvv === 'number' ? pvv : v) * n; if (typeof pvv === 'number') comparable = true;
         if (!mvp || v > mvp.v) mvp = { c, v, isRev };
       }
     }
-    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, revTotal, revOwned, total: scope.length, needed: scope.length - owned };
+    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, revTotal, revOwned, estValue, estCards, estFull, total: scope.length, needed: scope.length - owned };
   }
 
   function recordSnapshot(stats) {
@@ -234,6 +239,8 @@
       el.textContent = `${d > 0 ? '▲' : '▼'} ${money(Math.abs(d))} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%) since previous price update`;
     } else { el.className = 'delta'; el.textContent = st.comparable ? 'No change since previous price update' : 'Change appears after the second daily price update'; }
     if (st.ownedNoPrice) el.textContent += ` · ${st.ownedNoPrice} owned card${st.ownedNoPrice > 1 ? 's' : ''} without a price`;
+    const se = $('#sEst');
+    if (st.estCards) { se.hidden = false; se.textContent = `≈ ${money(st.value + st.estValue)} including ${st.estCards} Korean card${st.estCards > 1 ? 's' : ''} (Japanese-equivalent guide)`; } else se.hidden = true;
     $('#sOwned').textContent = `${st.owned} / ${st.total}`;
     $('#sOwnedHint').textContent = (st.copies > st.owned ? `${st.copies} copies in total` : 'unique cards') + (st.revTotal ? ` · ${st.revOwned}/${st.revTotal} reverse holos` : '');
     $('#sNeeded').textContent = st.needed;
@@ -242,8 +249,8 @@
     $('#sPctBar').style.width = pct + '%';
     $('#sMvp').textContent = st.mvp ? `${st.mvp.c.name} · ${st.mvp.c.number}${st.mvp.isRev ? ' (reverse holo)' : ''}` : '—';
     $('#sMvpVal').textContent = st.mvp ? `${money(st.mvp.v)} · ${st.mvp.c.cat.short}` : 'Tick a priced card to see it here';
-    $('#sFull').textContent = PRICES.lastSuccessfulUpdate ? money(st.full) : '—';
-    $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
+    $('#sFull').textContent = !PRICES.lastSuccessfulUpdate ? '—' : st.full || !st.estFull ? money(st.full) : `≈ ${money(st.estFull)}`;
+    $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : !st.full && st.estFull ? 'Japanese-equivalent guide' : st.estFull ? `+ ≈ ${money(st.estFull)} Korean guide` : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
 
     $('#cats').innerHTML = scopeCats().map((k) => {
       const c = st.cats[k.id], p = c.total ? (c.owned / c.total) * 100 : 0;
@@ -298,7 +305,7 @@
     const nullsLast = (f, dir) => (a, b) => { const A = f(a), B = f(b); if (A == null && B == null) return a.idx - b.idx; if (A == null) return 1; if (B == null) return -1; return dir * (A - B) || a.idx - b.idx; };
     const sorters = {
       number: (a, b) => SETS.findIndex((x) => x.id === a.set) - SETS.findIndex((x) => x.id === b.set) || CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || numKey(a) - numKey(b),
-      high: nullsLast(cur, -1), low: nullsLast(cur, 1), up: nullsLast(change, -1), down: nullsLast(change, 1),
+      high: nullsLast(valueFor, -1), low: nullsLast(valueFor, 1), up: nullsLast(change, -1), down: nullsLast(change, 1),
       name: (a, b) => a.name.localeCompare(b.name) || a.idx - b.idx,
     };
     return list.sort(sorters[ui.sort]);
@@ -325,9 +332,10 @@
 
   function tileHTML(c) {
     const q = qty(c), p = price(c), v = cur(c);
-    const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : `<span class="na">${p.noSource ? 'No Korean price source' : PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
+    const e = est(c);
+    const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : e != null ? `<b class="est">≈ ${money(e)}</b><span class="chg">JP equivalent</span>` : `<span class="na">${p.noSource ? 'No Korean price source' : PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
     const prevLine = v != null ? (typeof p.previous === 'number' ? `Previous ${money(p.previous)} · ${niceDate(p.previousDate)}` : `${sourceTag(p) || 'Updated'} · ${niceDate(p.updated)}`)
-      : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
+      : e != null ? 'Guide only — Korean copies usually sell for less' : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
     const rq = rqty(c), rv = rcur(c), rp = p.reverse || {};
     const revRow = hasRev(c) ? `<div class="rev ${rq ? 'on' : ''}"><span class="rev-l">✦ Reverse holo<b>${rv != null ? money(rv) : 'no price'}</b></span>
         <div class="qtyc sm"><button data-minus data-v="rh" aria-label="Remove a reverse holo copy" ${rq ? '' : 'disabled'}>−</button><span aria-label="Reverse holo copies">${rq}</span><button data-plus data-v="rh" aria-label="Add a reverse holo copy">+</button></div></div>` : '';
@@ -390,14 +398,15 @@
         <h3>${esc(c.name)}</h3>
         <div class="line">${esc(c.number)} · ${esc(c.rarity)} · ${LANG[c.language] || c.language}${c.originalSet ? ` · originally ${esc(c.originalSet)}` : ''}</div>
         <div class="kv">
-          <div><span>Current value</span><b>${cur(c) != null ? money(cur(c)) : 'Unavailable'}</b></div>
+          <div><span>${est(c) != null ? 'Guide (JP equivalent)' : 'Current value'}</span><b>${cur(c) != null ? money(cur(c)) : est(c) != null ? '≈ ' + money(est(c)) : 'Unavailable'}</b></div>
           <div><span>Previous value</span><b>${typeof p.previous === 'number' ? money(p.previous) : '—'}</b><span>${p.previousDate ? niceDate(p.previousDate) : ''}</span></div>
           <div><span>Change</span><b>${changeHTML(c)}</b></div>
           <div><span>Last updated</span><b style="font-size:15px">${niceDate(p.updated)}</b></div>
           <div><span>Copies owned</span><b>${q}</b></div>
           <div><span>Your copies worth</span><b>${cur(c) != null ? money(cur(c) * q) : '—'}</b></div>
         </div>
-        ${p.status === 'unavailable' ? `<p class="fine">${esc(p.reason || 'No market price available')}.${p.lastKnown != null ? ` Last known value ${money(p.lastKnown)} on ${niceDate(p.lastKnownDate)}.` : ''}</p>` : ''}
+        ${est(c) != null ? `<p class="fine">No shop or marketplace we use prices Korean cards, so this is the identical Japanese card's current market value as a rough guide. Korean copies usually sell for less. It isn't included in your main collection value.</p>` : ''}
+        ${p.status === 'unavailable' && est(c) == null ? `<p class="fine">${esc(p.reason || 'No market price available')}.${p.lastKnown != null ? ` Last known value ${money(p.lastKnown)} on ${niceDate(p.lastKnownDate)}.` : ''}</p>` : ''}
         ${hasRev(c) ? (() => { const r = p.reverse || {}, rq = rqty(c), rv = rcur(c), ch = typeof r.current === 'number' && typeof r.previous === 'number' ? r.current - r.previous : null;
           return `<div class="rev-box"><h2>✦ Reverse holo</h2><div class="kv">
             <div><span>Current value</span><b>${rv != null ? money(rv) : 'Unavailable'}</b></div>
