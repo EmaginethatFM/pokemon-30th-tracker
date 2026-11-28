@@ -1,5 +1,5 @@
 {
- "lastRun": "2026-11-28T20:48:40.888Z",
+ "lastRun": "2026-11-28T20:55:46.203Z",
  "ok": true,
  "message": "Priced 102/102 cards",
  "matched": 102,
@@ -71,5 +71,11 @@
   "classic-114-264",
   "classic-123-172",
   "classic-203-193"
+ ],
+ "tcgdexCardCount": 161,
+ "tcgdexOtherCards": [
+  "30th/B:Mew",
+  "30th/G:Mew",
+  "30th/R:Mew"
  ]
 }
