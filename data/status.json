@@ -1,10 +1,14 @@
 {
- "lastRun": "2026-11-28T20:55:46.203Z",
+ "lastRun": "2026-11-28T21:05:31.065Z",
  "ok": true,
- "message": "Priced 102/102 cards",
- "matched": 102,
- "priced": 102,
- "unavailable": [],
+ "message": "Priced 362/365 cards",
+ "matched": 365,
+ "priced": 362,
+ "unavailable": [
+  "jp-special-R-RGB",
+  "jp-special-G-RGB",
+  "jp-special-B-RGB"
+ ],
  "unmatched": [],
  "ambiguous": [],
  "cardmarketUnmatched": [
@@ -37,7 +41,10 @@
   "classic-050-185",
   "classic-114-264",
   "classic-123-172",
-  "classic-203-193"
+  "classic-203-193",
+  "en-special-R-RGB",
+  "en-special-G-RGB",
+  "en-special-B-RGB"
  ],
  "cardmarketNoPrice": [],
  "tcgplayerFallback": [
@@ -70,7 +77,10 @@
   "classic-050-185",
   "classic-114-264",
   "classic-123-172",
-  "classic-203-193"
+  "classic-203-193",
+  "en-special-R-RGB",
+  "en-special-G-RGB",
+  "en-special-B-RGB"
  ],
  "tcgdexCardCount": 161,
  "tcgdexOtherCards": [
