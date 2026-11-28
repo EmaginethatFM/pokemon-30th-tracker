@@ -1,10 +1,11 @@
 {
- "total": 508,
- "added": 406,
+ "total": 620,
+ "added": 518,
  "requestError": null,
  "bySet": {
   "30th": 367,
-  "dlr": 141
+  "dlr": 141,
+  "mep": 112
  },
  "byCategory": {
   "en-main": 86,
@@ -23,7 +24,8 @@
   "jp-classic": 30,
   "jp-energy": 8,
   "dlr-main": 103,
-  "dlr-secret": 38
+  "dlr-secret": 38,
+  "mep-main": 112
  },
  "extraSets": [
   {
@@ -35,7 +37,48 @@
    "color": "#ff9f43",
    "printedTotal": 103,
    "cardCount": 141
+  },
+  {
+   "id": "mep",
+   "name": "Mega Evolution Promo",
+   "group": 24451,
+   "category": 3,
+   "language": "EN",
+   "color": "#54a0ff",
+   "printedTotal": 0,
+   "cardCount": 112
   }
  ],
- "skipped": []
+ "skipped": [
+  "24451:Alakazam - 003 [Staff]",
+  "24451:Meganium - 001 [Staff]",
+  "24451:Inteleon - 002 [Staff]",
+  "24451:Lunatone - 004 [Staff]",
+  "24451:Ceruledge - 014 [Staff]",
+  "24451:Zacian - 015 [Staff]",
+  "24451:Flygon - 016 [Staff]",
+  "24451:Toxtricity (Prerelease)",
+  "24451:Toxtricity - 017 [Staff]",
+  "24451:Serperior - 064 [Staff]",
+  "24451:Barbaracle - 065 [Staff]",
+  "24451:Tyrantrum - 066 [Staff]",
+  "24451:Doublade - 067 [Staff]",
+  "24451:Delphox - 074 [Staff]",
+  "24451:Ampharos - 075 [Staff]",
+  "24451:Crobat - 076 [Staff]",
+  "24451:Goodra - 077 [Staff]",
+  "24451:Slowbro - 083 (Pitch Black Stamped)",
+  "24451:Bastiodon - 085 (Pitch Black Stamped)",
+  "24451:Miraidon - 082 (Pitch Black Stamped)",
+  "24451:Dhelmise - 084 (Prerelease)",
+  "24451:Miraidon - 082 [Staff]",
+  "24451:Slowbro - 083 [Staff]",
+  "24451:Bastiodon - 085 [Staff]",
+  "24451:Dhelmise - 084 [Staff]",
+  "24451:Paradise Resort - 092 (World Championships 2026) [Staff]",
+  "24451:Enamorus - 113 [Staff]",
+  "24451:Magmortar - 112 [Staff]",
+  "24451:Masquerain - 111 [Staff]",
+  "24451:Kommo-o - 114 [Staff]"
+ ]
 }

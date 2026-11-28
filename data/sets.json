@@ -8,5 +8,15 @@
   "color": "#ff9f43",
   "printedTotal": 103,
   "cardCount": 141
+ },
+ {
+  "id": "mep",
+  "name": "Mega Evolution Promo",
+  "group": 24451,
+  "category": 3,
+  "language": "EN",
+  "color": "#54a0ff",
+  "printedTotal": 0,
+  "cardCount": 112
  }
 ]
