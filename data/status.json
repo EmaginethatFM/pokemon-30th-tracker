@@ -1,5 +1,5 @@
 {
- "lastRun": "2026-11-28T21:20:29.407Z",
+ "lastRun": "2026-11-28T21:26:16.644Z",
  "ok": true,
  "message": "Priced 505/508 cards",
  "matched": 508,
@@ -47,6 +47,7 @@
   "en-special-B-RGB"
  ],
  "cardmarketNoPrice": [
+  "dlr-032-103",
   "dlr-055-103",
   "dlr-090-103",
   "dlr-094-103",
@@ -93,6 +94,7 @@
   "en-special-R-RGB",
   "en-special-G-RGB",
   "en-special-B-RGB",
+  "dlr-032-103",
   "dlr-055-103",
   "dlr-090-103",
   "dlr-094-103",
@@ -105,6 +107,8 @@
   "dlr-133-103",
   "dlr-134-103"
  ],
+ "reversePriced": 87,
+ "reverseUnavailable": 0,
  "tcgdexCardCount": 302,
  "tcgdexOtherCards": [
   "30th/B:Mew",
