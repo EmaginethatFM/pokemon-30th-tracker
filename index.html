@@ -25,7 +25,7 @@
     <div class="hero-inner">
       <div class="medallion" aria-hidden="true"><span>30</span></div>
       <div>
-        <p class="eyebrow">Pokémon TCG · 30th Celebration</p>
+        <p class="eyebrow" id="setEyebrow">Pokémon TCG · 30th Celebration</p>
         <h1>Collection Tracker</h1>
         <p class="sub" id="priceStamp">Loading prices…</p>
       </div>
@@ -34,6 +34,7 @@
   </header>
 
   <main>
+    <nav class="settabs" id="setTabs" aria-label="Card sets"></nav>
     <div id="banner" class="banner" hidden></div>
 
     <section class="dashboard" aria-label="My collection">
@@ -117,6 +118,17 @@
       <p class="fine">No email or personal details needed.</p>
     </form>
   </div>
+
+  <dialog id="addSet" aria-label="Add a set">
+    <button class="close" id="addSetClose" aria-label="Close">×</button>
+    <div class="addset-body">
+      <h2>Add a set</h2>
+      <p class="fine">Choose any English or Japanese set. Every card in it gets added, with pictures and daily prices, within about an hour.</p>
+      <div class="addset-tools"><input id="setQ" type="search" placeholder="Search sets, e.g. Delta Reign or DLR" autocomplete="off">
+        <select id="setLang" aria-label="Language"><option value="all">All languages</option><option value="3">English</option><option value="85">Japanese</option></select></div>
+      <div id="setList" class="setlist"></div>
+    </div>
+  </dialog>
 
   <dialog id="modal" aria-label="Card details">
     <button class="close" id="modalClose" aria-label="Close">×</button>

@@ -49,3 +49,11 @@ const NAC = /\b(booster|packs?|box|bundle|collection|blister|tins?|deck|sleeves?
 for (const n of ['Victini', 'Basic Fighting Energy', 'Tinkaton']) assert.ok(!NAC.test(n), n);
 for (const n of ['30th Celebration Mini Tin [Mew]', '30th Celebration Booster Pack']) assert.ok(NAC.test(n), n);
 console.log('catalogue fixes passed');
+import { extraCategory, printedTotal } from '../scripts/build-catalogue.mjs';
+assert.equal(printedTotal(['019/103', '104/103', '001/103', 'X/Y']), 103);
+assert.equal(extraCategory('dlr', '019/103', 103), 'dlr-main');
+assert.equal(extraCategory('dlr', '135/103', 103), 'dlr-secret');
+const td2 = [{ id: 'me06-019', localId: '019', name: 'Arcanine', setName: 'Delta Reign', trackSet: 'dlr' },
+  { id: '30th-019', localId: '019', name: 'Arcanine', setName: '30th Celebration', trackSet: '30th' }];
+assert.equal(matchTcgdex({ set: 'dlr', number: '019/103', name: 'Arcanine', category: 'dlr-main' }, td2).id, 'me06-019');
+console.log('multi-set tests passed');

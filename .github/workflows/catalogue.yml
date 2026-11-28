@@ -1,9 +1,11 @@
-name: Build full card list
+name: Build card list
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['scripts/build-catalogue.mjs']
+  schedule:
+    - cron: '17 * * * *'   # hourly: pick up sets requested in the app
 permissions:
   contents: write
 concurrency:
@@ -12,16 +14,19 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: node tests/matcher.test.mjs
-      - run: node scripts/build-catalogue.mjs
-      - name: Price the new cards straight away
-        run: node scripts/update-prices.mjs --force
+      - name: Build card list
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/build-catalogue.mjs --if-new-requests; else node scripts/build-catalogue.mjs; fi
+      - name: Price new cards straight away
+        run: |
+          if ! git diff --quiet -- data/cards.json; then node scripts/update-prices.mjs --force; else echo "Card list unchanged"; fi
       - run: |
           git config user.name "price-bot"; git config user.email "price-bot@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet || (git commit -m "Build full 30th Celebration card list" && git pull --rebase --autostash && git push)
+          git diff --cached --quiet || (git commit -m "Update card list" && git pull --rebase --autostash && git push)

@@ -12,7 +12,7 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = (f) => path.join(ROOT, 'data', f);
 const TCGCSV = 'https://tcgcsv.com/tcgplayer';
-const CATEGORY_FOR_GROUP = { 24722: 3, 24837: 3, 24721: 85 };
+const CATEGORY_FOR_GROUP = { 24722: 3, 24837: 3, 24721: 85 }; // fallback for older catalogue entries
 const VARIANT_WORDS = /(jumbo|oversized|prerelease|staff|stamp|stamped|pre-release|code card|booster|pack|box|bundle|collection box|blister|sealed)/i;
 
 const args = new Set(process.argv.slice(2));
@@ -90,21 +90,27 @@ export function pickPrice(rows) {
 
 // ---------- Cardmarket via TCGdex (free, no key; Cardmarket data refreshed daily, EUR) ----------
 const TCGDEX = 'https://api.tcgdex.net/v2/en';
-async function loadTcgdexCards() {
+// trackedSets: [{ id: '30th', name: '30th Celebration' }, { id: 'dlr', name: 'Delta Reign' }, ...] (English only)
+async function loadTcgdexCards(trackedSets) {
   const sets = await getJSON(`${TCGDEX}/sets`);
-  const wanted = sets.filter((s) => /30th\s*celebration/i.test(s.name));
-  const cards = [];
-  for (const s of wanted) {
-    const full = await getJSON(`${TCGDEX}/sets/${encodeURIComponent(s.id)}`);
-    for (const c of full.cards || []) cards.push({ ...c, setId: s.id, setName: s.name });
+  const cards = [], used = [];
+  for (const t of trackedSets) {
+    const want = normName(t.name);
+    const matches = sets.filter((s) => normName(s.name) === want || (t.id === '30th' && /30th\s*celebration/i.test(s.name)));
+    for (const s of matches) {
+      const full = await getJSON(`${TCGDEX}/sets/${encodeURIComponent(s.id)}`);
+      for (const c of full.cards || []) cards.push({ ...c, setId: s.id, setName: s.name, trackSet: t.id });
+      used.push(`${t.id}=${s.id}:${s.name}`);
+    }
   }
-  return { sets: wanted.map((s) => `${s.id}:${s.name}`), cards };
+  return { sets: used, cards };
 }
 export function matchTcgdex(card, tcgdexCards) {
   const want = normNum(card.number).split('/')[0];
   const isClassic = card.category === 'classic';
   const key = card.match || normName(card.name).split(' ')[0];
-  const pool = tcgdexCards.filter((c) => (isClassic ? /classic/i.test(c.setName) : !/classic/i.test(c.setName)));
+  const setId = card.set || '30th';
+  const pool = tcgdexCards.filter((c) => (c.trackSet ?? '30th') === setId && (isClassic ? /classic/i.test(c.setName) : !/classic/i.test(c.setName)));
   const cands = pool.filter((c) => normNum(String(c.localId).replace(/^[A-Za-z]+/, '')) === want &&
     normName(c.name).split(' ').includes(key));
   return cands.length === 1 ? cands[0] : null;
@@ -149,11 +155,14 @@ async function main() {
     const fx = await usdToGbp();
     const fxEur = await eurToGbp();
     let tcgdex = { sets: [], cards: [] }, tcgdexError = null;
-    try { tcgdex = await loadTcgdexCards(); } catch (e) { tcgdexError = String(e.message || e); }
-    const groups = [...new Set(catalogue.cards.map((c) => c.tcgGroupId))];
+    const trackedEn = (catalogue.sets || [{ id: '30th', name: '30th Celebration' }]).filter((x) => x.language !== 'JP');
+    try { tcgdex = await loadTcgdexCards(trackedEn); } catch (e) { tcgdexError = String(e.message || e); }
+    const catOf = {};
+    for (const c of catalogue.cards) catOf[c.tcgGroupId] = c.tcgCategoryId ?? CATEGORY_FOR_GROUP[c.tcgGroupId] ?? 3;
+    const groups = Object.keys(catOf).map(Number);
     const products = {}, priceRows = {};
     for (const g of groups) {
-      const cat = CATEGORY_FOR_GROUP[g];
+      const cat = catOf[g];
       products[g] = (await getJSON(`${TCGCSV}/${cat}/${g}/products`)).results || [];
       const pr = (await getJSON(`${TCGCSV}/${cat}/${g}/prices`)).results || [];
       priceRows[g] = pr.reduce((m, r) => ((m[r.productId] ||= []).push(r), m), {});

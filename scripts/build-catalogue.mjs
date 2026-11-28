@@ -59,43 +59,125 @@ async function getJSON(url) {
   return r.json();
 }
 
+const PALETTE = ['#ff9f43', '#54a0ff', '#ff6b9d', '#1dd1a1', '#feca57', '#a29bfe', '#48dbfb', '#ff7675'];
+const stripPrefix = (n) => String(n).replace(/^[A-Z0-9.]+:\s*/i, '').trim();
+const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+// Categories for an extra (non-30th) set: main set and secret rares, split at the printed set size.
+export function extraCategory(sid, number, total) {
+  const n = first(number);
+  return Number.isFinite(n) && n <= total ? `${sid}-main` : `${sid}-secret`;
+}
+export function printedTotal(numbers) {
+  const counts = {};
+  for (const x of numbers) { const d = Number(String(x).split('/')[1]); if (Number.isFinite(d)) counts[d] = (counts[d] || 0) + 1; }
+  return Number(Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0);
+}
+
+async function readConfig() {
+  try {
+    const t = await readFile(path.join(ROOT, 'config.js'), 'utf8');
+    return { url: t.match(/https:\/\/[a-z0-9]+\.supabase\.co/)?.[0], key: t.match(/sb_publishable_[A-Za-z0-9_-]+/)?.[0] };
+  } catch { return {}; }
+}
+async function requestedSets() {
+  const { url, key } = await readConfig();
+  if (!url || !key) return [];
+  const r = await fetch(`${url}/rest/v1/rpc/tracker_requested_sets`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: '{}' });
+  if (!r.ok) throw new Error(`Could not read set requests: HTTP ${r.status}`);
+  return r.json();
+}
+
+async function cardProducts(g, skipped) {
+  const prods = (await getJSON(`https://tcgcsv.com/tcgplayer/${g.category}/${g.group}/products`)).results || [];
+  const byNum = new Map();
+  for (const p of prods) {
+    const number = ext(p, 'Number');
+    if (!number) { skipped.push(`${g.group}:${p.name} (no card number)`); continue; }
+    if (NOT_A_CARD.test(p.name)) { skipped.push(`${g.group}:${p.name}`); continue; }
+    const key = normNum(number), prev = byNum.get(key);
+    if (!prev || p.name.length < prev.name.length) byNum.set(key, p); // keep the base listing if duplicated
+  }
+  return byNum;
+}
+
 async function main() {
+  if (process.argv.includes('--if-new-requests')) {
+    let extra = []; try { extra = JSON.parse(await readFile(path.join(ROOT, 'data', 'sets.json'), 'utf8')); } catch {}
+    const fresh = (await requestedSets()).filter((r) => !GROUPS.some((g) => g.group === r.group_id) && !extra.some((x) => x.group === r.group_id));
+    if (!fresh.length) { console.log('No new set requests.'); return; }
+    console.log('New set requests:', fresh.map((r) => r.name).join(', '));
+  }
   const current = JSON.parse(await readFile(FILE, 'utf8'));
-  current.cards = current.cards.filter((c) => !c.generated);
+  current.cards = current.cards.filter((c) => !c.generated).map((c) => ({ set: '30th', ...c }));
   const have = new Map(current.cards.map((c) => [`${c.tcgGroupId}|${normNum(c.number)}`, c]));
-  const added = [], skipped = [];
+  const added = [], skipped = [], extraCats = [];
+
+  // 1. Complete 30th Celebration (English, Classic Collection, Japanese)
   for (const g of GROUPS) {
-    const prods = (await getJSON(`https://tcgcsv.com/tcgplayer/${g.category}/${g.group}/products`)).results || [];
-    const byNum = new Map();
-    for (const p of prods) {
-      const number = ext(p, 'Number');
-      if (!number) { skipped.push(`${g.group}:${p.name} (no card number)`); continue; }
-      if (NOT_A_CARD.test(p.name)) { skipped.push(`${g.group}:${p.name}`); continue; }
-      const key = normNum(number);
-      const prev = byNum.get(key);
-      if (!prev || p.name.length < prev.name.length) byNum.set(key, p); // keep the base listing if duplicated
-    }
-    for (const [key, p] of byNum) {
+    for (const [key, p] of await cardProducts(g, skipped)) {
       if (have.has(`${g.group}|${key}`)) continue;
       const number = ext(p, 'Number'), rarity = ext(p, 'Rarity') || 'Unknown', name = cleanName(p.name);
       const category = categorise(g, name, number, rarity);
-      added.push({ id: `${category}-${number.replace(/\//g, '-')}`.replace(/[^A-Za-z0-9-]/g, ''), category, language: g.language,
-        number, name, rarity, tcgGroupId: g.group, productId: p.productId, generated: true });
+      added.push({ id: `${category}-${number.replace(/\//g, '-')}`.replace(/[^A-Za-z0-9-]/g, ''), set: '30th', category, language: g.language,
+        number, name, rarity, tcgGroupId: g.group, tcgCategoryId: g.category, productId: p.productId, generated: true });
     }
   }
+
+  // 2. Extra sets requested in the app (stored in Supabase) — plus any already tracked
+  const setsFile = path.join(ROOT, 'data', 'sets.json');
+  let extra = []; try { extra = JSON.parse(await readFile(setsFile, 'utf8')); } catch {}
+  let requests = [], requestError = null;
+  try { requests = await requestedSets(); } catch (e) { requestError = String(e.message || e); }
+  const groupInfo = {}, available = [];
+  for (const cat of [3, 85]) {
+    for (const gr of (await getJSON(`https://tcgcsv.com/tcgplayer/${cat}/groups`)).results || []) {
+      groupInfo[gr.groupId] = { ...gr, categoryId: cat };
+      available.push({ g: gr.groupId, c: cat, n: gr.name, a: gr.abbreviation || '', d: (gr.publishedOn || '').slice(0, 10) });
+    }
+  }
+  for (const r of requests) {
+    if (GROUPS.some((g) => g.group === r.group_id) || extra.some((x) => x.group === r.group_id)) continue;
+    const info = groupInfo[r.group_id]; if (!info) { skipped.push(`requested group ${r.group_id} not found`); continue; }
+    let id = slug(info.abbreviation) || `g${info.groupId}`;
+    if (id === '30th' || extra.some((x) => x.id === id)) id = `${id}${info.groupId}`;
+    extra.push({ id, name: stripPrefix(info.name), group: info.groupId, category: info.categoryId, language: info.categoryId === 85 ? 'JP' : 'EN' });
+  }
+  extra.forEach((x, i) => {
+    x.color = x.color || PALETTE[i % PALETTE.length];
+  });
+  for (const x of extra) {
+    const prods = await cardProducts({ group: x.group, category: x.category }, skipped);
+    const total = printedTotal([...prods.values()].map((p) => ext(p, 'Number')));
+    x.printedTotal = total; x.cardCount = prods.size;
+    const L = x.language === 'JP' ? ' (Japanese)' : '';
+    extraCats.push({ id: `${x.id}-main`, set: x.id, label: `${x.name}${L} — main set`, short: `${x.name} main`, color: x.color },
+                   { id: `${x.id}-secret`, set: x.id, label: `${x.name}${L} — secret rares`, short: `${x.name} secret`, color: '#e8c15a' });
+    for (const [, p] of prods) {
+      const number = ext(p, 'Number'), category = extraCategory(x.id, number, total);
+      added.push({ id: `${x.id}-${number.replace(/\//g, '-')}`.replace(/[^A-Za-z0-9-]/g, ''), set: x.id, category, language: x.language,
+        number, name: cleanName(p.name), rarity: ext(p, 'Rarity') || 'Unknown', tcgGroupId: x.group, tcgCategoryId: x.category,
+        productId: p.productId, generated: true });
+    }
+  }
+
   const ids = new Set(current.cards.map((c) => c.id));
   for (const c of added) { let id = c.id, i = 2; while (ids.has(id)) id = `${c.id}-${i++}`; c.id = id; ids.add(id); }
   const cards = [...current.cards, ...added];
-  const out = { ...current, set: 'Pokémon TCG: 30th Celebration — complete English and Japanese sets with Classic Collection',
+  const base = CATEGORIES.filter((k) => cards.some((c) => c.category === k.id)).map((k) => ({ set: '30th', ...k }));
+  const out = { ...current, set: 'Pokémon TCG collection tracker',
+    sets: [{ id: '30th', name: '30th Celebration' }, ...extra.map((x) => ({ id: x.id, name: x.name, language: x.language }))],
     verifiedAgainst: [...new Set([...(current.verifiedAgainst || []), 'TCGplayer product catalogue (via TCGCSV), complete set listings'])],
-    categories: CATEGORIES.filter((k) => cards.some((c) => c.category === k.id)), cards };
+    categories: [...base, ...extraCats.filter((k) => cards.some((c) => c.category === k.id))], cards };
   await writeFile(FILE, JSON.stringify(out, null, 1) + '\n');
+  await writeFile(setsFile, JSON.stringify(extra, null, 1) + '\n');
+  available.sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  await writeFile(path.join(ROOT, 'data', 'available-sets.json'), JSON.stringify(available) + '\n');
   const count = (pred) => cards.filter(pred).length;
-  const report = { total: cards.length, added: added.length,
-    english: count((c) => c.language === 'EN' && c.category !== 'classic'), classic: count((c) => c.category === 'classic'),
-    japanese: count((c) => c.language === 'JP'),
-    byCategory: Object.fromEntries(CATEGORIES.map((k) => [k.id, count((c) => c.category === k.id)])),
-    addedCards: added.map((c) => `${c.category} ${c.number} ${c.name} [${c.rarity}]`), skipped };
+  const report = { total: cards.length, added: added.length, requestError,
+    bySet: Object.fromEntries(out.sets.map((x) => [x.id, count((c) => c.set === x.id)])),
+    byCategory: Object.fromEntries(out.categories.map((k) => [k.id, count((c) => c.category === k.id)])),
+    extraSets: extra, skipped: skipped.filter((x) => !x.includes('no card number')) };
   await writeFile(path.join(ROOT, 'data', 'catalogue-report.json'), JSON.stringify(report, null, 1) + '\n');
   console.log(JSON.stringify(report, null, 1));
 }

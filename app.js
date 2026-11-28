@@ -15,13 +15,17 @@
     return d.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) });
   };
 
-  let CATS = [], CARDS = [], BYID = {}, PRICES = { cards: {} }, HISTORY = {}, STATUS = {};
+  let CATS = [], CARDS = [], SETS = [], BYID = {}, PRICES = { cards: {} }, HISTORY = {}, STATUS = {};
   const CFG = window.TRACKER_CONFIG || {};
   const ACCOUNTS = !!(CFG.supabaseUrl && CFG.supabaseKey);
   const SESSION_KEY = 'poke30.session.v1';
   let session = loadSession();
   let col = loadCollection();
-  const ui = { q: '', own: 'all', lang: 'all', cat: 'all', rarity: 'all', sort: 'number' };
+  const ui = { q: '', own: 'all', lang: 'all', cat: 'all', rarity: 'all', sort: 'number', set: (() => { try { return localStorage.getItem('poke30.set') || '30th'; } catch { return '30th'; } })() };
+  const inScope = (c) => ui.set === 'all' || c.set === ui.set;
+  const scopeCards = () => CARDS.filter(inScope);
+  const scopeCats = () => CATS.filter((k) => ui.set === 'all' || k.set === ui.set);
+  const setName = (id) => SETS.find((x) => x.id === id)?.name || id;
 
   // ---------- storage ----------
   function emptyCollection() { return { version: 1, qty: {}, snapshots: [], updatedAt: null }; }
@@ -169,7 +173,10 @@
       getJSON('data/cards.json'), getJSON('data/prices.json').catch(() => ({ cards: {} })),
       getJSON('data/history.json').catch(() => ({})), getJSON('data/status.json').catch(() => ({})),
     ]);
-    CATS = cards.categories; CARDS = cards.cards; PRICES = prices; HISTORY = history; STATUS = status;
+    CATS = cards.categories.map((k) => ({ set: '30th', ...k })); CARDS = cards.cards.map((c) => ({ set: '30th', ...c }));
+    SETS = cards.sets || [{ id: '30th', name: '30th Celebration' }];
+    if (ui.set !== 'all' && !SETS.some((x) => x.id === ui.set)) ui.set = '30th';
+    PRICES = prices; HISTORY = history; STATUS = status; BYID = {};
     CARDS.forEach((c, i) => { c.idx = i; c.cat = CATS.find((k) => k.id === c.category); BYID[c.id] = c; });
   }
   const price = (c) => PRICES.cards?.[c.id] || {};
@@ -179,10 +186,10 @@
   const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); return Number.isFinite(n) ? n : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
 
   // ---------- stats ----------
-  function computeStats() {
+  function computeStats(scope = scopeCards()) {
     let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0;
     const cats = Object.fromEntries(CATS.map((k) => [k.id, { total: 0, owned: 0, value: 0 }]));
-    for (const c of CARDS) {
+    for (const c of scope) {
       const q = qty(c), p = cur(c), pv = price(c).previous;
       cats[c.category].total++;
       if (p != null) full += p; else fullMissing++;
@@ -195,7 +202,7 @@
         } else ownedNoPrice++;
       }
     }
-    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, needed: CARDS.length - owned };
+    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, total: scope.length, needed: scope.length - owned };
   }
 
   function recordSnapshot(stats) {
@@ -219,10 +226,10 @@
       el.textContent = `${d > 0 ? '▲' : '▼'} ${money(Math.abs(d))} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%) since previous price update`;
     } else { el.className = 'delta'; el.textContent = st.comparable ? 'No change since previous price update' : 'Change appears after the second daily price update'; }
     if (st.ownedNoPrice) el.textContent += ` · ${st.ownedNoPrice} owned card${st.ownedNoPrice > 1 ? 's' : ''} without a price`;
-    $('#sOwned').textContent = `${st.owned} / ${CARDS.length}`;
+    $('#sOwned').textContent = `${st.owned} / ${st.total}`;
     $('#sOwnedHint').textContent = st.copies > st.owned ? `${st.copies} copies incl. ${st.copies - st.owned} duplicate${st.copies - st.owned > 1 ? 's' : ''}` : 'unique cards';
     $('#sNeeded').textContent = st.needed;
-    const pct = CARDS.length ? (st.owned / CARDS.length) * 100 : 0;
+    const pct = st.total ? (st.owned / st.total) * 100 : 0;
     $('#sPct').textContent = `${pct.toFixed(pct > 0 && pct < 10 ? 1 : 0)}%`;
     $('#sPctBar').style.width = pct + '%';
     $('#sMvp').textContent = st.mvp ? `${st.mvp.name} · ${st.mvp.number}` : '—';
@@ -230,14 +237,15 @@
     $('#sFull').textContent = PRICES.lastSuccessfulUpdate ? money(st.full) : '—';
     $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
 
-    $('#cats').innerHTML = CATS.map((k) => {
+    $('#cats').innerHTML = scopeCats().map((k) => {
       const c = st.cats[k.id], p = c.total ? (c.owned / c.total) * 100 : 0;
       return `<button class="cat ${c.owned === c.total ? 'done' : ''} ${ui.cat === k.id ? 'on' : ''}" style="--c:${k.color}" data-cat="${k.id}" aria-pressed="${ui.cat === k.id}">
         <div class="cat-top"><span>${esc(k.label)}</span><b>${c.owned}/${c.total}</b></div>
         <div class="bar"><i style="width:${p}%"></i></div>
         <div class="cat-sub"><span>${Math.round(p)}% complete</span><span>${money(c.value)}</span></div></button>`;
     }).join('');
-    recordSnapshot(st);
+    recordSnapshot(computeStats(CARDS)); // value history covers every set you collect
+    renderSetTabs();
     renderValueChart();
     return st;
   }
@@ -270,7 +278,7 @@
   // ---------- render: grid ----------
   function visibleCards() {
     const q = ui.q.trim().toLowerCase();
-    let list = CARDS.filter((c) => {
+    let list = scopeCards().filter((c) => {
       if (ui.own === 'owned' && !qty(c)) return false;
       if (ui.own === 'missing' && qty(c)) return false;
       if (ui.lang !== 'all' && c.language !== ui.lang) return false;
@@ -281,7 +289,7 @@
     });
     const nullsLast = (f, dir) => (a, b) => { const A = f(a), B = f(b); if (A == null && B == null) return a.idx - b.idx; if (A == null) return 1; if (B == null) return -1; return dir * (A - B) || a.idx - b.idx; };
     const sorters = {
-      number: (a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || numKey(a) - numKey(b),
+      number: (a, b) => SETS.findIndex((x) => x.id === a.set) - SETS.findIndex((x) => x.id === b.set) || CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || numKey(a) - numKey(b),
       high: nullsLast(cur, -1), low: nullsLast(cur, 1), up: nullsLast(change, -1), down: nullsLast(change, 1),
       name: (a, b) => a.name.localeCompare(b.name) || a.idx - b.idx,
     };
@@ -330,14 +338,14 @@
   function renderGrid() {
     const list = visibleCards();
     $('#grid').innerHTML = list.length ? list.map(tileHTML).join('') : '<p class="count">No cards match these filters.</p>';
-    $('#count').textContent = `Showing ${list.length} of ${CARDS.length} cards`;
+    $('#count').textContent = `Showing ${list.length} of ${scopeCards().length} cards`;
   }
 
   function refreshTile(id) {
     const old = document.querySelector(`.tile[data-id="${id}"]`);
     if (!old) return;
     const visible = visibleCards().some((c) => c.id === id);
-    if (!visible) { old.remove(); $('#count').textContent = `Showing ${document.querySelectorAll('.tile').length} of ${CARDS.length} cards`; return; }
+    if (!visible) { old.remove(); $('#count').textContent = `Showing ${document.querySelectorAll('.tile').length} of ${scopeCards().length} cards`; return; }
     const t = document.createElement('div'); t.innerHTML = tileHTML(BYID[id]);
     const fresh = t.firstElementChild;
     const oldImg = old.querySelector('.art img'), newImg = fresh.querySelector('.art img');
@@ -472,11 +480,60 @@
     if (PRICES.fx) $('#sourceNote').textContent = `Prices: ${PRICES.source}. Converted to pounds at €1 = £${(PRICES.fx.EUR_GBP ?? 0).toFixed(4)} and $1 = £${PRICES.fx.USD_GBP.toFixed(4)} (${PRICES.fx.source}). If an English card has no Cardmarket sales price, its TCGplayer price is used and labelled. Unavailable prices are never estimated.`;
   }
 
+  // ---------- sets ----------
+  function fillFilters() {
+    const rarities = [...new Set(scopeCards().map((c) => c.rarity))];
+    $('#fRarity').innerHTML = '<option value="all">All rarities</option>' + rarities.map((r) => `<option>${esc(r)}</option>`).join('');
+    $('#fCat').innerHTML = '<option value="all">All categories</option>' + scopeCats().map((k) => `<option value="${k.id}">${esc(k.label)}</option>`).join('');
+    if (![...$('#fRarity').options].some((o) => o.value === ui.rarity)) ui.rarity = 'all';
+    if (![...$('#fCat').options].some((o) => o.value === ui.cat)) ui.cat = 'all';
+    $('#fRarity').value = ui.rarity; $('#fCat').value = ui.cat;
+  }
+  function renderSetTabs() {
+    const tabs = [...SETS.map((x) => [x.id, x.name + (x.language === 'JP' ? ' 🇯🇵' : '')]), ['all', 'All sets']];
+    $('#setTabs').innerHTML = tabs.map(([id, name]) => {
+      const n = CARDS.filter((c) => (id === 'all' || c.set === id) && qty(c)).length, t = CARDS.filter((c) => id === 'all' || c.set === id).length;
+      return `<button class="settab ${ui.set === id ? 'on' : ''}" data-set="${id}"><b>${esc(name)}</b><small>${n}/${t}</small></button>`;
+    }).join('') + '<button class="settab add" data-addset><b>＋ Add a set</b><small>any set</small></button>';
+    $('#setEyebrow').textContent = ui.set === 'all' ? 'Pokémon TCG · All my sets' : `Pokémon TCG · ${setName(ui.set)}`;
+  }
+  function chooseSet(id) {
+    ui.set = id; ui.cat = 'all'; try { localStorage.setItem('poke30.set', id); } catch {}
+    fillFilters(); renderGrid(); renderDashboard();
+  }
+  let AVAILABLE = null, REQUESTED = [];
+  async function openAddSet() {
+    const d = $('#addSet'); d.showModal(); $('#setQ').value = ''; $('#setList').innerHTML = '<p class="fine">Loading sets…</p>';
+    try {
+      AVAILABLE ||= await getJSON('data/available-sets.json');
+      REQUESTED = ACCOUNTS ? (await rpc('tracker_requested_sets', {}).catch(() => [])) : [];
+    } catch { $('#setList').innerHTML = '<p class="fine">Couldn’t load the list of sets. Try again later.</p>'; return; }
+    renderSetList(); setTimeout(() => $('#setQ').focus(), 50);
+  }
+  function renderSetList() {
+    const q = $('#setQ').value.trim().toLowerCase(), lang = $('#setLang').value;
+    const tracked = new Set(CARDS.map((c) => c.tcgGroupId)), asked = new Set(REQUESTED.map((r) => r.group_id));
+    const list = AVAILABLE.filter((x) => (lang === 'all' || String(x.c) === lang) && (!q || `${x.n} ${x.a}`.toLowerCase().includes(q))).slice(0, 80);
+    $('#setList').innerHTML = list.length ? list.map((x) => {
+      const state = tracked.has(x.g) ? '<span class="tag ok">Tracking</span>' : asked.has(x.g) ? '<span class="tag">Building…</span>' : '<span class="tag add">Add</span>';
+      return `<button class="setrow" data-g="${x.g}" data-c="${x.c}" ${tracked.has(x.g) || asked.has(x.g) ? 'disabled' : ''}>
+        <span><b>${esc(x.n)}</b><small>${x.c === 85 ? 'Japanese' : 'English'}${x.a ? ' · ' + esc(x.a) : ''}${x.d ? ' · ' + esc(niceDate(x.d)) : ''}</small></span>${state}</button>`;
+    }).join('') : '<p class="fine">No sets match that search.</p>';
+  }
+  async function requestSet(g, c) {
+    const x = AVAILABLE.find((s) => s.g === g);
+    if (!session?.token) { toast('Sign in to add a set'); $('#addSet').close(); return showAuth(); }
+    if (!confirm(`Add “${x.n}” (${c === 85 ? 'Japanese' : 'English'}) to the tracker? Every card in the set will be added for everyone signed in.`)) return;
+    try {
+      await rpc('tracker_request_set', { p_token: session.token, p_group: g, p_category: c, p_name: x.n });
+      REQUESTED.push({ group_id: g }); renderSetList();
+      toast(`Added! ${x.n} will appear with pictures and prices within about an hour.`, 5000);
+    } catch (e) { if (e.signedOut) return signedOut(); toast(e.message); }
+  }
+
   // ---------- events ----------
   function bind() {
-    const rarities = [...new Set(CARDS.map((c) => c.rarity))];
-    $('#fRarity').insertAdjacentHTML('beforeend', rarities.map((r) => `<option>${esc(r)}</option>`).join(''));
-    $('#fCat').insertAdjacentHTML('beforeend', CATS.map((k) => `<option value="${k.id}">${esc(k.label)}</option>`).join(''));
+    fillFilters();
     let qt; $('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { ui.q = e.target.value; renderGrid(); }, 120); });
     document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -513,6 +570,10 @@
       if (confirm(session?.username ? `Clear ${session.username}'s whole collection? Export a backup first if you might want it back.` : 'Clear your whole collection on this device? Export a backup first if you might want it back.')) { col = emptyCollection(); saveCollection(); renderGrid(); renderDashboard(); }
     });
     addEventListener('storage', (e) => { if (e.key === storeKey()) { col = loadCollection(); renderGrid(); renderDashboard(); } });
+    $('#setTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.addset != null) openAddSet(); else chooseSet(b.dataset.set); });
+    $('#setQ').addEventListener('input', renderSetList); $('#setLang').addEventListener('change', renderSetList);
+    $('#setList').addEventListener('click', (e) => { const b = e.target.closest('.setrow'); if (b && !b.disabled) requestSet(Number(b.dataset.g), Number(b.dataset.c)); });
+    $('#addSetClose').addEventListener('click', () => $('#addSet').close());
     $('#who').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) { e.preventDefault(); b.closest('details')?.removeAttribute('open'); whoAction(b.dataset.act); } });
     $('#authForm').addEventListener('submit', submitAuth);
     document.querySelectorAll('#auth .seg button').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.m)));
