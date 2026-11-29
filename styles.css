@@ -274,6 +274,8 @@ select {
 .rev-box { margin: 6px 0 10px; padding: 12px; border-radius: 14px; border: 1px solid rgba(158,240,255,.35); background: rgba(158,240,255,.05); }
 .rev-box h2 { color: #bfefff; }
 
+.grid-more { grid-column: 1 / -1; justify-self: center; margin: 8px 0; }
+
 /* Backup + footer */
 .backup { margin-top: 30px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .backup p { color: var(--muted); margin: 4px 0 12px; }

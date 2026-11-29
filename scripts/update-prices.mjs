@@ -163,6 +163,11 @@ async function main() {
   const now = new Date();
   const { date: today, hour } = londonParts(now);
   const prices = await readJSON('prices.json', { cards: {} });
+  // The saved file leaves out "updated" when it equals the file's date; put it back before comparing days.
+  for (const e of Object.values(prices.cards || {})) {
+    if (e.updated == null) e.updated = prices.londonDate;
+    if (e.reverse && e.reverse.updated == null) e.reverse.updated = prices.londonDate;
+  }
   const status = await readJSON('status.json', {});
 
   if (!FORCE) {
@@ -299,13 +304,22 @@ async function main() {
       out[card.id] = entry;
     }
 
+    // Keep the file the app downloads small: drop details the app can work out itself.
+    for (const e of Object.values(out)) {
+      delete e.image; delete e.imageSmall; delete e.tcgName; delete e.tcgdexId; delete e.cardmarketUrl;
+      if (e.productId && e.url === `https://www.tcgplayer.com/product/${e.productId}`) delete e.url;
+      if (e.updated === today) delete e.updated;
+      if (e.ask) delete e.ask.updated;
+      if (e.reverse && e.reverse.updated === today) delete e.reverse.updated;
+      for (const k of Object.keys(e)) if (e[k] === null || e[k] === undefined) delete e[k];
+    }
     const newPrices = {
       lastSuccessfulUpdate: now.toISOString(), londonDate: today,
       source: 'English cards: Cardmarket 7-day average sale price (via TCGdex). Japanese cards: TCGplayer Market Price (recent completed sales, Near Mint, ungraded, via TCGCSV)',
       tcgcsvUpdated, tcgdexSets: tcgdex.sets, tcgdexError,
       fx: { USD_GBP: fx.rate, EUR_GBP: fxEur.rate, date: fx.date, eurDate: fxEur.date, source: fx.source, GBP_TO: display?.rates || null, displayDate: display?.date || null }, cards: out,
     };
-    await writeJSON('prices.json', newPrices);
+    if (!DRY) await writeFile(DATA('prices.json'), JSON.stringify(newPrices) + '\n');
     await writeJSON('history.json', history);
     report.tcgdexCardCount = tcgdex.cards.length;
     report.tcgdexOtherCards = tcgdex.cards.filter((c) => !/^\d+$/.test(String(c.localId)) || Number(c.localId) > 158).map((c) => `${c.setId}/${c.localId}:${c.name}`).slice(0, 80);

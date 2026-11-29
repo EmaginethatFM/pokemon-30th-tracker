@@ -192,7 +192,17 @@
     PRICES = prices; HISTORY = history; STATUS = status; BYID = {};
     CARDS.forEach((c, i) => { c.idx = i; c.cat = CATS.find((k) => k.id === c.category); BYID[c.id] = c; });
   }
-  const price = (c) => PRICES.cards?.[c.id] || {};
+  const price = (c) => {
+    const p = PRICES.cards?.[c.id]; if (!p) return {};
+    if (p.productId && !p.imageSmall) { // pictures and links are worked out from the TCGplayer product number
+      p.imageSmall = `https://tcgplayer-cdn.tcgplayer.com/product/${p.productId}_200w.jpg`;
+      p.image = `https://tcgplayer-cdn.tcgplayer.com/product/${p.productId}_in_1000x1000.jpg`;
+      p.url ||= `https://www.tcgplayer.com/product/${p.productId}`;
+    }
+    if (p.updated == null && PRICES.londonDate) p.updated = PRICES.londonDate;
+    if (p.source === 'cardmarket' && !p.cardmarketUrl) p.cardmarketUrl = `https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name)}`;
+    return p;
+  };
   const cur = (c) => (typeof price(c).current === 'number' ? price(c).current : null);
   const change = (c) => { const p = price(c); return typeof p.current === 'number' && typeof p.previous === 'number' ? p.current - p.previous : null; };
   const qty = (c) => col.qty[c.id] || 0;
@@ -348,9 +358,8 @@
 
 
   // ---------- render: grid ----------
-  function visibleCards() {
-    const q = ui.q.trim().toLowerCase();
-    let list = scopeCards().filter((c) => {
+  function passes(c, q = ui.q.trim().toLowerCase()) {
+      if (!inScope(c)) return false;
       if (ui.own === 'owned' && !ownedAny(c)) return false;
       if (ui.own === 'missing' && ownedAny(c)) return false;
       if (ui.lang !== 'all' && c.language !== ui.lang) return false;
@@ -358,7 +367,10 @@
       if (ui.rarity !== 'all' && c.rarity !== ui.rarity) return false;
       if (q && !`${c.name} ${c.number} ${c.originalSet || ''} ${c.rarity}`.toLowerCase().includes(q)) return false;
       return true;
-    });
+  }
+  function visibleCards() {
+    const q = ui.q.trim().toLowerCase();
+    let list = scopeCards().filter((c) => passes(c, q));
     const nullsLast = (f, dir) => (a, b) => { const A = f(a), B = f(b); if (A == null && B == null) return a.idx - b.idx; if (A == null) return 1; if (B == null) return -1; return dir * (A - B) || a.idx - b.idx; };
     const sorters = {
       number: (a, b) => SETS.findIndex((x) => x.id === a.set) - SETS.findIndex((x) => x.id === b.set) || CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || numKey(a) - numKey(b),
@@ -427,17 +439,32 @@
       </div>${revRow}</article>`;
   }
 
+  // Cards are drawn in batches of 60 and more are added as you scroll, so big collections stay quick.
+  const PAGE = 60;
+  let gridList = [], gridShown = 0, gridObserver = null;
   function renderGrid() {
-    const list = visibleCards();
-    $('#grid').innerHTML = list.length ? list.map(tileHTML).join('') : '<p class="count">No cards match these filters.</p>';
-    $('#count').textContent = `Showing ${list.length} of ${scopeCards().length} cards`;
+    gridList = visibleCards(); gridShown = 0;
+    $('#grid').innerHTML = gridList.length ? '' : '<p class="count">No cards match these filters.</p>';
+    $('#count').textContent = `${gridList.length.toLocaleString('en-GB')} card${gridList.length === 1 ? '' : 's'}${gridList.length !== scopeCards().length ? ` of ${scopeCards().length.toLocaleString('en-GB')}` : ''}`;
+    appendTiles();
+  }
+  function appendTiles() {
+    $('#gridMore')?.remove();
+    const next = gridList.slice(gridShown, gridShown + PAGE);
+    gridShown += next.length;
+    $('#grid').insertAdjacentHTML('beforeend', next.map(tileHTML).join(''));
+    if (gridShown < gridList.length) {
+      $('#grid').insertAdjacentHTML('beforeend', `<button id="gridMore" class="btn grid-more">Show more (${(gridList.length - gridShown).toLocaleString('en-GB')} left)</button>`);
+      gridObserver ||= new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) appendTiles(); }, { rootMargin: '800px 0px' });
+      gridObserver.observe($('#gridMore'));
+    }
   }
 
   function refreshTile(id) {
     const old = document.querySelector(`.tile[data-id="${id}"]`);
     if (!old) return;
-    const visible = visibleCards().some((c) => c.id === id);
-    if (!visible) { old.remove(); $('#count').textContent = `Showing ${document.querySelectorAll('.tile').length} of ${scopeCards().length} cards`; return; }
+    const visible = passes(BYID[id]);
+    if (!visible) { old.remove(); gridList = gridList.filter((c) => c.id !== id); gridShown = Math.max(0, gridShown - 1); $('#count').textContent = `${gridList.length.toLocaleString('en-GB')} cards`; return; }
     const t = document.createElement('div'); t.innerHTML = tileHTML(BYID[id]);
     const fresh = t.firstElementChild;
     const oldImg = old.querySelector('.art img'), newImg = fresh.querySelector('.art img');
@@ -706,6 +733,7 @@
     };
     $('#grid').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
     $('#grid').addEventListener('change', handle);
+    $('#grid').addEventListener('click', (e) => { if (e.target.id === 'gridMore') appendTiles(); });
     $('#modalBody').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
     $('#modalBody').addEventListener('change', (e) => {
       const inp = e.target.closest('[data-paid]');
