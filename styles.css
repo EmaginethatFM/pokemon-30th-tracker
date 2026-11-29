@@ -103,6 +103,11 @@ body.locked { overflow: hidden; }
 .tag { flex: none; font: 700 11px Inter, sans-serif; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.08); color: var(--muted); }
 .tag.add { background: var(--gold-grad); color: #2b1d00; } .tag.ok { background: rgba(62,224,143,.18); color: var(--green); }
 
+.langtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: -4px 0 14px; }
+.langtabs[hidden] { display: none; }
+.langtabs button { border: 1px solid var(--line); background: var(--panel-solid); color: var(--muted); font: 600 13px Inter, sans-serif; padding: 8px 14px; border-radius: 99px; cursor: pointer; min-height: 38px; }
+.langtabs button.on { background: var(--text); color: #0b0d1a; border-color: transparent; }
+
 /* Dashboard */
 .dashboard { display: grid; gap: 12px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .stat {

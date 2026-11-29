@@ -22,9 +22,10 @@
   let session = loadSession();
   let col = loadCollection();
   const ui = { q: '', own: 'all', lang: 'all', cat: 'all', rarity: 'all', sort: 'number', set: (() => { try { return localStorage.getItem('poke30.set') || '30th'; } catch { return '30th'; } })() };
-  const inScope = (c) => ui.set === 'all' || c.set === ui.set;
+  const inScope = (c) => (ui.set === 'all' || c.set === ui.set) && (ui.lang === 'all' || c.language === ui.lang);
   const scopeCards = () => CARDS.filter(inScope);
-  const scopeCats = () => CATS.filter((k) => ui.set === 'all' || k.set === ui.set);
+  const catLang = (k) => (k.id.startsWith('jp-') ? 'JP' : k.id.startsWith('kr-') ? 'KR' : CARDS.find((c) => c.category === k.id)?.language || 'EN');
+  const scopeCats = () => CATS.filter((k) => (ui.set === 'all' || k.set === ui.set) && (ui.lang === 'all' || catLang(k) === ui.lang));
   const setName = (id) => SETS.find((x) => x.id === id)?.name || id;
 
   // ---------- storage ----------
@@ -173,8 +174,10 @@
       getJSON('data/cards.json'), getJSON('data/prices.json').catch(() => ({ cards: {} })),
       getJSON('data/history.json').catch(() => ({})), getJSON('data/status.json').catch(() => ({})),
     ]);
-    CATS = cards.categories.map((k) => ({ set: '30th', ...k })); CARDS = cards.cards.map((c) => ({ set: '30th', ...c }));
-    SETS = cards.sets || [{ id: '30th', name: '30th Celebration' }];
+    const merge = (x) => (x === 'kr30' ? '30th' : x); // Korean 30th Celebration lives in the main 30th Celebration tab
+    CATS = cards.categories.map((k) => ({ set: '30th', ...k })).map((k) => ({ ...k, set: merge(k.set) }));
+    CARDS = cards.cards.map((c) => ({ set: '30th', ...c })).map((c) => ({ ...c, set: merge(c.set) }));
+    SETS = (cards.sets || [{ id: '30th', name: '30th Celebration' }]).filter((x) => x.id !== 'kr30');
     if (ui.set !== 'all' && !SETS.some((x) => x.id === ui.set)) ui.set = '30th';
     PRICES = prices; HISTORY = history; STATUS = status; BYID = {};
     CARDS.forEach((c, i) => { c.idx = i; c.cat = CATS.find((k) => k.id === c.category); BYID[c.id] = c; });
@@ -560,10 +563,22 @@
       const n = CARDS.filter((c) => (id === 'all' || c.set === id) && ownedAny(c)).length, t = CARDS.filter((c) => id === 'all' || c.set === id).length;
       return `<button class="settab ${ui.set === id ? 'on' : ''}" data-set="${id}"><b>${esc(name)}</b><small>${n}/${t}</small></button>`;
     }).join('') + '<button class="settab add" data-addset><b>＋ Add a set</b><small>any set</small></button>';
+    const langs = [...new Set(CARDS.filter((c) => ui.set === 'all' || c.set === ui.set).map((c) => c.language))];
+    const LBL = { EN: '🇬🇧 English', JP: '🇯🇵 Japanese', KR: '🇰🇷 Korean' };
+    $('#langTabs').hidden = langs.length < 2;
+    $('#langTabs').innerHTML = langs.length < 2 ? '' : ['all', ...['EN', 'JP', 'KR'].filter((l) => langs.includes(l))].map((l) =>
+      `<button class="${ui.lang === l ? 'on' : ''}" data-lang="${l}">${l === 'all' ? 'All languages' : LBL[l]}</button>`).join('');
     $('#setEyebrow').textContent = ui.set === 'all' ? 'Pokémon TCG · All my sets' : `Pokémon TCG · ${setName(ui.set)}`;
   }
+  function setLang(l) {
+    ui.lang = l;
+    document.querySelectorAll('.seg[data-filter=lang] button').forEach((x) => x.classList.toggle('on', x.dataset.v === l));
+    fillFilters(); renderGrid(); renderDashboard();
+  }
   function chooseSet(id) {
-    ui.set = id; ui.cat = 'all'; try { localStorage.setItem('poke30.set', id); } catch {}
+    ui.set = id; ui.cat = 'all';
+    if (ui.lang !== 'all' && !CARDS.some((c) => (id === 'all' || c.set === id) && c.language === ui.lang)) ui.lang = 'all';
+    document.querySelectorAll('.seg[data-filter=lang] button').forEach((x) => x.classList.toggle('on', x.dataset.v === ui.lang)); try { localStorage.setItem('poke30.set', id); } catch {}
     fillFilters(); renderGrid(); renderDashboard();
   }
   let AVAILABLE = null, REQUESTED = [];
@@ -605,8 +620,10 @@
     let qt; $('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { ui.q = e.target.value; renderGrid(); }, 120); });
     document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
+      ui[seg.dataset.filter] = b.dataset.v;
+      if (seg.dataset.filter === 'lang') return setLang(b.dataset.v);
       seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-      ui[seg.dataset.filter] = b.dataset.v; renderGrid();
+      renderGrid();
     }));
     $('#fCat').addEventListener('change', (e) => { ui.cat = e.target.value; renderGrid(); renderDashboard(); });
     $('#fRarity').addEventListener('change', (e) => { ui.rarity = e.target.value; renderGrid(); });
@@ -640,6 +657,7 @@
       if (confirm(session?.username ? `Clear ${session.username}'s whole collection? Export a backup first if you might want it back.` : 'Clear your whole collection on this device? Export a backup first if you might want it back.')) { col = emptyCollection(); saveCollection(); renderGrid(); renderDashboard(); }
     });
     addEventListener('storage', (e) => { if (e.key === storeKey()) { col = loadCollection(); renderGrid(); renderDashboard(); } });
+    $('#langTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
     $('#setTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.addset != null) openAddSet(); else chooseSet(b.dataset.set); });
     $('#setQ').addEventListener('input', renderSetList); $('#setLang').addEventListener('change', renderSetList);
     $('#setList').addEventListener('click', (e) => { const b = e.target.closest('.setrow'); if (b && !b.disabled) requestSet(Number(b.dataset.g), Number(b.dataset.c)); });
