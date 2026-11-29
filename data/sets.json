@@ -148,5 +148,25 @@
   "color": "#48dbfb",
   "printedTotal": 0,
   "cardCount": 30
+ },
+ {
+  "id": "swsh10",
+  "name": "Astral Radiance",
+  "group": 3040,
+  "category": 3,
+  "language": "EN",
+  "color": "#ff7675",
+  "printedTotal": 189,
+  "cardCount": 216
+ },
+ {
+  "id": "mew",
+  "name": "Scarlet & Violet 151",
+  "group": 23237,
+  "category": 3,
+  "language": "EN",
+  "color": "#ff9f43",
+  "printedTotal": 165,
+  "cardCount": 207
  }
 ]

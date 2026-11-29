@@ -1,6 +1,6 @@
 {
- "total": 3162,
- "added": 3060,
+ "total": 3585,
+ "added": 3483,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -19,7 +19,9 @@
   "dri": 244,
   "meg": 188,
   "scr": 175,
-  "swsh09tg": 30
+  "swsh09tg": 30,
+  "swsh10": 216,
+  "mew": 207
  },
  "byCategory": {
   "en-main": 86,
@@ -70,7 +72,11 @@
   "meg-secret": 56,
   "scr-main": 142,
   "scr-secret": 33,
-  "swsh09tg-main": 30
+  "swsh09tg-main": 30,
+  "swsh10-main": 189,
+  "swsh10-secret": 27,
+  "mew-main": 165,
+  "mew-secret": 42
  },
  "extraSets": [
   {
@@ -222,6 +228,26 @@
    "color": "#48dbfb",
    "printedTotal": 0,
    "cardCount": 30
+  },
+  {
+   "id": "swsh10",
+   "name": "Astral Radiance",
+   "group": 3040,
+   "category": 3,
+   "language": "EN",
+   "color": "#ff7675",
+   "printedTotal": 189,
+   "cardCount": 216
+  },
+  {
+   "id": "mew",
+   "name": "Scarlet & Violet 151",
+   "group": 23237,
+   "category": 3,
+   "language": "EN",
+   "color": "#ff9f43",
+   "printedTotal": 165,
+   "cardCount": 207
   }
  ],
  "skipped": [
