@@ -38,5 +38,25 @@
   "color": "#1dd1a1",
   "printedTotal": 86,
   "cardCount": 121
+ },
+ {
+  "id": "swsh11",
+  "name": "Lost Origin",
+  "group": 3118,
+  "category": 3,
+  "language": "EN",
+  "color": "#feca57",
+  "printedTotal": 196,
+  "cardCount": 214
+ },
+ {
+  "id": "clb",
+  "name": "Celebrations",
+  "group": 2867,
+  "category": 3,
+  "language": "EN",
+  "color": "#a29bfe",
+  "printedTotal": 25,
+  "cardCount": 25
  }
 ]

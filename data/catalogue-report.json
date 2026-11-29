@@ -1,6 +1,6 @@
 {
- "total": 1037,
- "added": 935,
+ "total": 1276,
+ "added": 1174,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -8,7 +8,9 @@
   "dlr": 141,
   "mep": 112,
   "pbl": 120,
-  "cri": 121
+  "cri": 121,
+  "swsh11": 214,
+  "clb": 25
  },
  "byCategory": {
   "en-main": 86,
@@ -40,7 +42,10 @@
   "pbl-main": 84,
   "pbl-secret": 36,
   "cri-main": 86,
-  "cri-secret": 35
+  "cri-secret": 35,
+  "swsh11-main": 194,
+  "swsh11-secret": 20,
+  "clb-main": 25
  },
  "extraSets": [
   {
@@ -82,6 +87,26 @@
    "color": "#1dd1a1",
    "printedTotal": 86,
    "cardCount": 121
+  },
+  {
+   "id": "swsh11",
+   "name": "Lost Origin",
+   "group": 3118,
+   "category": 3,
+   "language": "EN",
+   "color": "#feca57",
+   "printedTotal": 196,
+   "cardCount": 214
+  },
+  {
+   "id": "clb",
+   "name": "Celebrations",
+   "group": 2867,
+   "category": 3,
+   "language": "EN",
+   "color": "#a29bfe",
+   "printedTotal": 25,
+   "cardCount": 25
   }
  ],
  "skipped": [
@@ -115,6 +140,9 @@
   "24451:Magmortar - 112 [Staff]",
   "24451:Masquerain - 111 [Staff]",
   "24451:Kommo-o - 114 [Staff]",
-  "24655:Jumbo Ice Cream"
+  "24655:Jumbo Ice Cream",
+  "3118:Box of Disaster",
+  "3118:Tool Box",
+  "3118:Box of Disaster (Secret)"
  ]
 }
