@@ -32,6 +32,9 @@
   let session = loadSession();
   let col = loadCollection();
   const ui = { q: '', own: 'all', lang: 'all', cat: 'all', rarity: 'all', sort: 'number', set: (() => { try { return localStorage.getItem('poke30.set') || '30th'; } catch { return '30th'; } })() };
+  // Remember sort and filters, so a reload (e.g. Safari freeing memory) keeps your place.
+  try { const v = JSON.parse(localStorage.getItem('poke30.view') || '{}'); for (const k of ['own', 'lang', 'cat', 'rarity', 'sort']) if (typeof v[k] === 'string') ui[k] = v[k]; } catch {}
+  const saveView = () => { try { localStorage.setItem('poke30.view', JSON.stringify({ own: ui.own, lang: ui.lang, cat: ui.cat, rarity: ui.rarity, sort: ui.sort })); } catch {} };
   const inScope = (c) => (ui.set === 'all' || c.set === ui.set) && (ui.lang === 'all' || c.language === ui.lang);
   const scopeCards = () => CARDS.filter(inScope);
   const catLang = (k) => (k.id.startsWith('jp-') ? 'JP' : k.id.startsWith('kr-') ? 'KR' : CARDS.find((c) => c.category === k.id)?.language || 'EN');
@@ -441,23 +444,94 @@
 
   // Cards are drawn in batches of 60 and more are added as you scroll, so big collections stay quick.
   const PAGE = 60;
-  let gridList = [], gridShown = 0, gridObserver = null;
-  function renderGrid() {
-    gridList = visibleCards(); gridShown = 0;
+  let gridList = [], gridStart = 0, gridShown = 0, gridObserver = null, imgObserver = null;
+  function renderGrid(startAt = 0) {
+    saveView();
+    gridList = visibleCards();
+    gridStart = Math.max(0, Math.min(startAt, gridList.length)); gridShown = gridStart;
     $('#grid').innerHTML = gridList.length ? '' : '<p class="count">No cards match these filters.</p>';
     $('#count').textContent = `${gridList.length.toLocaleString('en-GB')} card${gridList.length === 1 ? '' : 's'}${gridList.length !== scopeCards().length ? ` of ${scopeCards().length.toLocaleString('en-GB')}` : ''}`;
+    if (gridStart > 0) $('#grid').insertAdjacentHTML('afterbegin', `<button id="gridLess" class="btn grid-more">↑ Show earlier cards (${gridStart.toLocaleString('en-GB')})</button>`);
     appendTiles();
+    renderJump();
+  }
+  function watchImages(root) {
+    // Unload pictures far off-screen so long lists don't run the iPad out of memory; reload them when they come back.
+    imgObserver ||= new IntersectionObserver((es) => {
+      for (const e of es) {
+        const img = e.target;
+        if (e.isIntersecting) { if (img.dataset.off) { img.src = img.dataset.off; delete img.dataset.off; } }
+        else if (img.getAttribute('src') && !img.src.startsWith('data:')) { img.dataset.off = img.src; img.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; }
+      }
+    }, { rootMargin: '2500px 0px' });
+    root.querySelectorAll?.('.tile .art img').forEach((i) => imgObserver.observe(i));
   }
   function appendTiles() {
     $('#gridMore')?.remove();
     const next = gridList.slice(gridShown, gridShown + PAGE);
     gridShown += next.length;
-    $('#grid').insertAdjacentHTML('beforeend', next.map(tileHTML).join(''));
+    const frag = document.createElement('template'); frag.innerHTML = next.map(tileHTML).join('');
+    watchImages(frag.content);
+    $('#grid').appendChild(frag.content);
     if (gridShown < gridList.length) {
       $('#grid').insertAdjacentHTML('beforeend', `<button id="gridMore" class="btn grid-more">Show more (${(gridList.length - gridShown).toLocaleString('en-GB')} left)</button>`);
       gridObserver ||= new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) appendTiles(); }, { rootMargin: '800px 0px' });
       gridObserver.observe($('#gridMore'));
     }
+  }
+  function prependTiles() {
+    const from = Math.max(0, gridStart - PAGE), prev = gridList.slice(from, gridStart);
+    const btn = $('#gridLess'), anchor = btn?.nextElementSibling, top = anchor?.getBoundingClientRect().top;
+    const frag = document.createElement('template'); frag.innerHTML = prev.map(tileHTML).join('');
+    watchImages(frag.content);
+    btn.after(frag.content); gridStart = from;
+    if (gridStart === 0) btn.remove(); else btn.textContent = `↑ Show earlier cards (${gridStart.toLocaleString('en-GB')})`;
+    if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - top); // keep your place
+  }
+
+  // Quick-jump index, matching the current sort: letters, card numbers or price bands.
+  function jumpGroups() {
+    const L = gridList, out = [];
+    if (L.length < 30) return out;
+    if (ui.sort === 'name') {
+      L.forEach((c, i) => { const ch = (c.name[0] || '#').toUpperCase(), k = /[A-Z]/.test(ch) ? ch : '#'; if (!out.length || out[out.length - 1].label !== k) out.push({ label: k, i }); });
+    } else if (ui.sort === 'high' || ui.sort === 'low') {
+      const bands = [[500, '£500+'], [100, '£100+'], [50, '£50+'], [20, '£20+'], [10, '£10+'], [5, '£5+'], [1, '£1+'], [0, '<£1']];
+      const band = (v) => (v == null ? 'No price' : bands.find(([b]) => v >= b)[1]);
+      L.forEach((c, i) => { const k = band(valueFor(c)); if (!out.some((g) => g.label === k)) out.push({ label: k, i }); });
+      const r = fxRate(); if (currency !== 'GBP' && r) out.forEach((g) => { const m = g.label.match(/^(<)?£(\d+)(\+)?$/); if (m) g.label = `${m[1] || ''}${money(Number(m[2]) / r).replace(/\.00$/, '')}${m[3] || ''}`; });
+    } else if (ui.sort === 'number' && ui.set === 'all') {
+      L.forEach((c, i) => { if (!out.length || L[i - 1].set !== c.set) out.push({ label: (SETS.find((x) => x.id === c.set)?.name || c.set).replace(/^(\S+\s\S+).*$/, '$1'), i }); });
+      return out;
+    } else {
+      // Card number (or price change): evenly spaced marks, starting each set/category afresh.
+      const step = Math.max(1, Math.ceil(L.length / 14));
+      L.forEach((c, i) => {
+        const prev = L[i - 1], newGroup = !prev || prev.set !== c.set || (ui.set !== 'all' && prev.category !== c.category);
+        if (newGroup || i % step === 0) {
+          const label = ui.sort === 'number' ? (ui.set === 'all' && newGroup ? (SETS.find((x) => x.id === c.set)?.name || c.set).split(' ')[0].slice(0, 6) : String(c.number).split('/')[0].replace(/^0+(?=\d)/, '')) : (ui.sort === 'up' || ui.sort === 'down' ? (change(c) == null ? '—' : (change(c) >= 0 ? '+' : '−') + money(Math.abs(change(c))).replace(/\.\d+$/, '')) : c.name[0]);
+          if (!out.length || out[out.length - 1].i !== i) out.push({ label, i });
+        }
+      });
+      // thin out to ~16 marks
+    }
+    if (ui.sort !== 'name' && out.length > 16) { const k = out.length / 16; return Array.from({ length: 16 }, (_, j) => out[Math.floor(j * k)]); }
+    return out;
+  }
+  function renderJump() {
+    const g = jumpGroups(), el = $('#jump');
+    el.innerHTML = g.map((x) => `<button data-i="${x.i}" title="Jump to ${esc(x.label)}">${esc(x.label)}</button>`).join('');
+    el.classList.toggle('few', g.length > 0 && g.length < 10);
+    el.dataset.has = g.length ? '1' : '';
+  }
+  function jumpTo(i) {
+    if (i >= gridStart && i < gridShown) {
+      document.querySelectorAll('#grid .tile')[i - gridStart]?.scrollIntoView({ block: 'start' });
+    } else {
+      renderGrid(i);
+      $('#grid .tile')?.scrollIntoView({ block: 'start' });
+    }
+    window.scrollBy(0, -70);
   }
 
   function refreshTile(id) {
@@ -660,13 +734,17 @@
   function setLang(l) {
     ui.lang = l;
     document.querySelectorAll('.seg[data-filter=lang] button').forEach((x) => x.classList.toggle('on', x.dataset.v === l));
-    fillFilters(); renderGrid(); renderDashboard();
+    fillFilters();
+    $('#fSort').value = ui.sort;
+    document.querySelectorAll('.seg').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === ui[seg.dataset.filter]))); renderGrid(); renderDashboard();
   }
   function chooseSet(id) {
     ui.set = id; ui.cat = 'all';
     if (ui.lang !== 'all' && !CARDS.some((c) => (id === 'all' || c.set === id) && c.language === ui.lang)) ui.lang = 'all';
     document.querySelectorAll('.seg[data-filter=lang] button').forEach((x) => x.classList.toggle('on', x.dataset.v === ui.lang)); try { localStorage.setItem('poke30.set', id); } catch {}
-    fillFilters(); renderGrid(); renderDashboard();
+    fillFilters();
+    $('#fSort').value = ui.sort;
+    document.querySelectorAll('.seg').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === ui[seg.dataset.filter]))); renderGrid(); renderDashboard();
   }
   let AVAILABLE = null, REQUESTED = [];
   async function openAddSet() {
@@ -704,6 +782,8 @@
   // ---------- events ----------
   function bind() {
     fillFilters();
+    $('#fSort').value = ui.sort;
+    document.querySelectorAll('.seg').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === ui[seg.dataset.filter])));
     let qt; $('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { ui.q = e.target.value; renderGrid(); }, 120); });
     document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -733,7 +813,9 @@
     };
     $('#grid').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
     $('#grid').addEventListener('change', handle);
-    $('#grid').addEventListener('click', (e) => { if (e.target.id === 'gridMore') appendTiles(); });
+    $('#grid').addEventListener('click', (e) => { if (e.target.id === 'gridMore') appendTiles(); if (e.target.id === 'gridLess') prependTiles(); });
+    $('#jump').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) jumpTo(Number(b.dataset.i)); });
+    new IntersectionObserver((es) => $('#jump').classList.toggle('show', es.some((x) => x.isIntersecting)), { rootMargin: '-120px 0px -40% 0px' }).observe($('#grid'));
     $('#modalBody').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
     $('#modalBody').addEventListener('change', (e) => {
       const inp = e.target.closest('[data-paid]');

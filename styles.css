@@ -276,6 +276,16 @@ select {
 
 .grid-more { grid-column: 1 / -1; justify-self: center; margin: 8px 0; }
 
+.jump { position: fixed; right: max(4px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); z-index: 30; display: none; flex-direction: column; gap: 1px;
+  padding: 6px 3px; border-radius: 14px; background: rgba(7,8,15,.82); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-height: 80vh; }
+.jump.show[data-has="1"] { display: flex; }
+.jump button { border: 0; background: none; color: var(--gold); font: 700 11px Inter, sans-serif; padding: 3px 6px; border-radius: 8px; cursor: pointer; min-width: 30px; line-height: 1.15; white-space: nowrap; }
+.jump.few button { padding: 7px 6px; font-size: 12px; }
+.jump button:active, .jump button:hover { background: rgba(232,193,90,.2); }
+.tile { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+@media (min-width: 900px) { main { padding-right: calc(clamp(12px, 3vw, 32px) + 40px); } }
+@media (max-width: 899px) { #grid { margin-right: 34px; } }
+
 /* Backup + footer */
 .backup { margin-top: 30px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .backup p { color: var(--muted); margin: 4px 0 12px; }
