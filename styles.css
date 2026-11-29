@@ -253,6 +253,16 @@ select {
 
 .est { color: #ffd9a0; font-style: italic; } .est-line { color: #ffd9a0; margin-top: 2px; }
 
+.paid-box { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; margin: 6px 0 12px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); }
+.paid-box label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.paid-input { display: flex; align-items: center; gap: 6px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; }
+.paid-input b { color: var(--gold); text-transform: none; }
+.paid-input input { width: 100px; background: none; border: 0; color: var(--text); font: 600 16px Inter, sans-serif; padding: 9px 0; outline: none; }
+.paid-result { flex-basis: 100%; margin: 0; font-weight: 600; }
+.paid-box .fine { flex-basis: 100%; margin: 0; }
+.prev.paid { color: var(--text); }
+.paid-line { font-weight: 600; }
+
 /* Reverse holo */
 .rev { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; padding: 6px 6px 6px 10px; border-radius: 12px;
   background: linear-gradient(110deg, rgba(158,240,255,.07), rgba(199,125,255,.07)); border: 1px dashed rgba(158,240,255,.3); }

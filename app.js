@@ -39,7 +39,7 @@
   const setName = (id) => SETS.find((x) => x.id === id)?.name || id;
 
   // ---------- storage ----------
-  function emptyCollection() { return { version: 1, qty: {}, snapshots: [], updatedAt: null }; }
+  function emptyCollection() { return { version: 1, qty: {}, paid: {}, snapshots: [], updatedAt: null }; }
   function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
   function setSession(v) { session = v; serverLoaded = false; dirty = false; clearTimeout(syncTimer); try { v ? localStorage.setItem(SESSION_KEY, JSON.stringify(v)) : localStorage.removeItem(SESSION_KEY); } catch {} }
   function storeKey() { return session?.username ? `${STORE_KEY}.${session.username}` : STORE_KEY; }
@@ -206,6 +206,16 @@
   const valueFor = (c) => cur(c) ?? est(c);
   // Resale estimate. Selling privately in the UK: eBay charges private sellers no selling fee, so ≈ market value (minus postage).
   // Selling to a shop/dealer: typical offers are a share of market value — bulk (under 50p) pennies, 50–60% up to £20, 60–70% above.
+  // What I paid (each), stored in GBP per card (key id, or id#rh for reverse holos).
+  const paidFor = (key) => (col.paid && typeof col.paid[key] === 'number' ? col.paid[key] : null);
+  const paidSummary = (scope) => {
+    let paid = 0, worth = 0, n = 0;
+    for (const c of scope) for (const [key, q, v] of [[c.id, qty(c), cur(c) ?? est(c)], [c.id + RH, hasRev(c) ? rqty(c) : 0, rcur(c)]]) {
+      const pd = paidFor(key); if (pd == null || !q) continue;
+      paid += pd * q; n += q; if (v != null) worth += v * q;
+    }
+    return { paid, worth, n };
+  };
   const shopOffer = (v) => (v < 0.5 ? [0, Math.min(v, 0.05)] : v < 20 ? [v * 0.5, v * 0.6] : [v * 0.6, v * 0.7]);
   const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); if (Number.isFinite(n)) return n; const d = String(c.number).match(/\d+/); return d ? Number(d[0]) : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
 
@@ -261,6 +271,9 @@
     $('#rShop').textContent = st.value ? `${money(st.shopLo)} – ${money(st.shopHi)}` : money(0);
     $('#rAsk').textContent = st.askCards ? money(st.askTotal) : '—';
     $('#rAskHint').textContent = st.askCards && st.askCards < st.copies ? `typical asking price · ${st.askCards} of ${st.copies} cards listed` : 'typical asking price right now';
+    const ps = paidSummary(scopeCards()), pl = $('#sPaid');
+    if (ps.n) { const d = ps.worth - ps.paid; pl.hidden = false; pl.className = 'hint paid-line ' + (d > 0.005 ? 'up' : d < -0.005 ? 'down' : '');
+      pl.textContent = `You paid ${money(ps.paid)} for ${ps.n} card${ps.n > 1 ? 's' : ''} · now worth ${money(ps.worth)} (${d >= 0 ? '+' : '−'}${money(Math.abs(d))})`; } else pl.hidden = true;
     const se = $('#sEst');
     if (st.estCards) { se.hidden = false; se.textContent = `≈ ${money(st.value + st.estValue)} including ${st.estCards} Korean card${st.estCards > 1 ? 's' : ''} (Japanese-equivalent guide)`; } else se.hidden = true;
     $('#sOwned').textContent = `${st.owned} / ${st.total}`;
@@ -404,6 +417,9 @@
         ${c.originalSet ? `<div class="line">${esc(c.originalSet)} reprint</div>` : ''}
         <div class="price">${priceLine}</div>
         <div class="prev">${prevLine}</div>
+        ${(() => { const pd = paidFor(c.id), vv = cur(c) ?? est(c); if (pd == null || !q) return '';
+          const d = vv != null ? vv - pd : null;
+          return `<div class="prev paid">Paid ${money(pd)}${d != null ? ` · <span class="${d > 0.005 ? 'up' : d < -0.005 ? 'down' : ''}">${d >= 0 ? '▲' : '▼'} ${money(Math.abs(d))}</span>` : ''}</div>`; })()}
       </div>
       <div class="ctl">
         <label class="own"><input type="checkbox" data-own ${q ? 'checked' : ''} aria-label="Owned: ${esc(c.name)} ${esc(c.number)}"><span>Owned</span></label>
@@ -480,6 +496,16 @@
             <div class="qtyc" style="display:inline-flex"><button data-minus data-v="rh" data-id="${id}" ${rq ? '' : 'disabled'} aria-label="Remove a reverse holo copy">−</button><span>${rq}</span><button data-plus data-v="rh" data-id="${id}" aria-label="Add a reverse holo copy">+</button></div>
             <p class="fine">${r.source === 'cardmarket' ? `Cardmarket reverse holo average sale price €${r.native.toFixed(2)}` : r.source === 'tcgplayer' ? `TCGplayer reverse holo market price $${r.native.toFixed(2)}` : esc(r.reason || '')}</p>
             ${(HISTORY[id + '#rh'] || []).length >= 2 ? `<div class="chart">${lineChart(HISTORY[id + '#rh'], '#9ef0ff')}</div>` : ''}</div>`; })() : ''}
+        <div class="paid-box">
+          <label>What I paid (each)
+            <span class="paid-input"><b>${esc(new Intl.NumberFormat('en-GB', { style: 'currency', currency: fxRate() ? currency : 'GBP' }).formatToParts(0).find((x) => x.type === 'currency').value)}</b>
+            <input type="number" inputmode="decimal" min="0" step="0.01" data-paid="${id}" value="${paidFor(id) != null ? (paidFor(id) * (fxRate() || 1)).toFixed(2) : ''}" placeholder="0.00"></span></label>
+          ${hasRev(c) ? `<label>Reverse holo (each)<span class="paid-input"><b>${esc(new Intl.NumberFormat('en-GB', { style: 'currency', currency: fxRate() ? currency : 'GBP' }).formatToParts(0).find((x) => x.type === 'currency').value)}</b>
+            <input type="number" inputmode="decimal" min="0" step="0.01" data-paid="${id}#rh" value="${paidFor(id + '#rh') != null ? (paidFor(id + '#rh') * (fxRate() || 1)).toFixed(2) : ''}" placeholder="0.00"></span></label>` : ''}
+          ${(() => { const pd = paidFor(id), vv = cur(c) ?? est(c); if (pd == null || vv == null) return '<p class="fine">Enter what you paid to see if it has gone up or down. Leave blank if it came from a pack.</p>';
+            const d = vv - pd, pct = pd ? (d / pd) * 100 : 0;
+            return `<p class="paid-result ${d > 0.005 ? 'up' : d < -0.005 ? 'down' : ''}">${d >= 0 ? '▲ Up' : '▼ Down'} ${money(Math.abs(d))}${pd ? ` (${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%)` : ''} since you bought it</p>`; })()}
+        </div>
         <h2 style="margin-top:8px">Price history</h2>
         <div class="chart">${h.length >= 2 ? lineChart(h, c.cat.color) : `<div class="empty">${h.length ? `One data point so far (${money(h[0][1])} on ${niceDate(h[0][0])}). ` : ''}History grows with each daily update.</div>`}</div>
         <div class="ctl" style="justify-content:flex-start;gap:14px;margin-top:12px">
@@ -518,7 +544,8 @@
       for (const [id, n] of Object.entries(c.qty)) if (BYID[id.replace(/#rh$/, '')] && Number.isInteger(n) && n > 0) qtyClean[id] = Math.min(n, 99);
       const ownedNow = Object.keys(col.qty).length;
       if (ownedNow && !confirm(`Replace your current collection (${ownedNow} cards) with this backup (${Object.keys(qtyClean).length} cards)?`)) return;
-      col = { ...emptyCollection(), qty: qtyClean, snapshots: Array.isArray(c.snapshots) ? c.snapshots.filter((s) => Array.isArray(s) && typeof s[0] === 'string') : [] };
+      const paidClean = {}; for (const [k, v] of Object.entries(c.paid || {})) if (BYID[k.replace(/#rh$/, '')] && typeof v === 'number' && v >= 0) paidClean[k] = v;
+      col = { ...emptyCollection(), qty: qtyClean, paid: paidClean, snapshots: Array.isArray(c.snapshots) ? c.snapshots.filter((s) => Array.isArray(s) && typeof s[0] === 'string') : [] };
       saveCollection(); renderGrid(); renderDashboard();
       toast(`Restored ${Object.keys(qtyClean).length} cards`);
     } catch (e) { toast('That file isn’t a valid tracker backup'); }
@@ -680,7 +707,16 @@
     $('#grid').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
     $('#grid').addEventListener('change', handle);
     $('#modalBody').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
-    $('#modalBody').addEventListener('change', handle);
+    $('#modalBody').addEventListener('change', (e) => {
+      const inp = e.target.closest('[data-paid]');
+      if (!inp) return handle(e);
+      const key = inp.dataset.paid, raw = inp.value.trim(), v = Number(raw);
+      col.paid ||= {};
+      if (raw === '' || !Number.isFinite(v) || v < 0) delete col.paid[key];
+      else col.paid[key] = Math.round((v / (fxRate() || 1)) * 100) / 100; // stored in GBP
+      saveCollection(); const id = key.replace(/#rh$/, '');
+      refreshTile(id); renderDashboard(); openModal(id);
+    });
     $('#modalClose').addEventListener('click', () => $('#modal').close());
     $('#modal').addEventListener('click', (e) => { if (e.target === $('#modal')) $('#modal').close(); });
     $('#btnExport').addEventListener('click', exportBackup);
