@@ -207,7 +207,7 @@
   // Resale estimate. Selling privately in the UK: eBay charges private sellers no selling fee, so ≈ market value (minus postage).
   // Selling to a shop/dealer: typical offers are a share of market value — bulk (under 50p) pennies, 50–60% up to £20, 60–70% above.
   const shopOffer = (v) => (v < 0.5 ? [0, Math.min(v, 0.05)] : v < 20 ? [v * 0.5, v * 0.6] : [v * 0.6, v * 0.7]);
-  const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); return Number.isFinite(n) ? n : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
+  const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); if (Number.isFinite(n)) return n; const d = String(c.number).match(/\d+/); return d ? Number(d[0]) : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
 
   // ---------- stats ----------
   function computeStats(scope = scopeCards()) {
