@@ -204,11 +204,14 @@
   // Korean cards have no market price; their guide is the identical Japanese card's real price (labelled, never in the main total).
   const est = (c) => (c.language === 'KR' && c.imageFrom && BYID[c.imageFrom] ? cur(BYID[c.imageFrom]) : null);
   const valueFor = (c) => cur(c) ?? est(c);
+  // Resale estimate. Selling privately in the UK: eBay charges private sellers no selling fee, so ≈ market value (minus postage).
+  // Selling to a shop/dealer: typical offers are a share of market value — bulk (under 50p) pennies, 50–60% up to £20, 60–70% above.
+  const shopOffer = (v) => (v < 0.5 ? [0, Math.min(v, 0.05)] : v < 20 ? [v * 0.5, v * 0.6] : [v * 0.6, v * 0.7]);
   const numKey = (c) => { if (c.category === 'classic' && c.order != null) return c.order; const n = parseInt(c.number, 10); return Number.isFinite(n) ? n : 1000 + 'RGB'.indexOf(String(c.number)[0]); };
 
   // ---------- stats ----------
   function computeStats(scope = scopeCards()) {
-    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0, revTotal = 0, revOwned = 0, estValue = 0, estCards = 0, estFull = 0;
+    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0, revTotal = 0, revOwned = 0, estValue = 0, estCards = 0, estFull = 0, shopLo = 0, shopHi = 0;
     const cats = Object.fromEntries(CATS.map((k) => [k.id, { total: 0, owned: 0, value: 0 }]));
     for (const c of scope) {
       const q = qty(c), p = cur(c), pv = price(c).previous;
@@ -224,11 +227,12 @@
         copies += n;
         if (v == null) { if (!(isRev === false && e != null)) ownedNoPrice++; continue; }
         value += v * n; cats[c.category].value += v * n;
+        const so = shopOffer(v); shopLo += so[0] * n; shopHi += so[1] * n;
         prevValue += (typeof pvv === 'number' ? pvv : v) * n; if (typeof pvv === 'number') comparable = true;
         if (!mvp || v > mvp.v) mvp = { c, v, isRev };
       }
     }
-    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, revTotal, revOwned, estValue, estCards, estFull, total: scope.length, needed: scope.length - owned };
+    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, revTotal, revOwned, estValue, estCards, estFull, shopLo, shopHi, total: scope.length, needed: scope.length - owned };
   }
 
   function recordSnapshot(stats) {
@@ -252,6 +256,8 @@
       el.textContent = `${d > 0 ? '▲' : '▼'} ${money(Math.abs(d))} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%) since previous price update`;
     } else { el.className = 'delta'; el.textContent = st.comparable ? 'No change since the last update' : 'Daily change shows from tomorrow'; }
     if (st.ownedNoPrice) el.textContent += ` · ${st.ownedNoPrice} owned card${st.ownedNoPrice > 1 ? 's' : ''} without a price`;
+    $('#rSelf').textContent = money(st.value);
+    $('#rShop').textContent = st.value ? `${money(st.shopLo)} – ${money(st.shopHi)}` : money(0);
     const se = $('#sEst');
     if (st.estCards) { se.hidden = false; se.textContent = `≈ ${money(st.value + st.estValue)} including ${st.estCards} Korean card${st.estCards > 1 ? 's' : ''} (Japanese-equivalent guide)`; } else se.hidden = true;
     $('#sOwned').textContent = `${st.owned} / ${st.total}`;
@@ -451,6 +457,9 @@
           <div><span>Copies owned</span><b>${q}</b></div>
           <div><span>Your copies worth</span><b>${cur(c) != null ? money(cur(c) * q) : '—'}</b></div>
         </div>
+        ${cur(c) != null ? (() => { const so = shopOffer(cur(c)); return `<div class="resale-card"><b>If you sold this card</b>
+          <span>Selling it yourself (e.g. eBay UK): ≈ <strong>${money(cur(c))}</strong> before postage</span>
+          <span>Selling to a shop or dealer: ≈ <strong>${so[1] ? `${money(so[0])} – ${money(so[1])}` : money(0)}</strong>${cur(c) < 0.5 ? ' (bulk — usually bought in bundles)' : ''}</span></div>`; })() : ''}
         ${c.language === 'KR' ? `<p><a class="btn" href="${esc(krPriceLink(c))}" target="_blank" rel="noopener">🇰🇷 Korean sold prices on PriceCharting ↗</a></p>` : ''}
         ${est(c) != null ? `<p class="fine">No shop or marketplace we use prices Korean cards, so this is the identical Japanese card's current market value as a rough guide. Korean copies usually sell for less. It isn't included in your main collection value.</p>` : ''}
         ${p.status === 'unavailable' && est(c) == null ? `<p class="fine">${esc(p.reason || 'No market price available')}.${p.lastKnown != null ? ` Last known value ${money(p.lastKnown)} on ${niceDate(p.lastKnownDate)}.` : ''}</p>` : ''}

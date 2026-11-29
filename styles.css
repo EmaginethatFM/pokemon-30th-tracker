@@ -148,6 +148,20 @@ body.locked { overflow: hidden; }
 .cat.done { background: linear-gradient(120deg, color-mix(in srgb, var(--c) 18%, transparent), var(--panel)); }
 .cat.done .cat-name::after { content: " ★"; color: var(--gold); }
 
+/* Resale */
+.resale { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.resale-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.resale-grid > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); }
+.resale-grid b { font: 800 22px "Bricolage Grotesque", sans-serif; }
+.resale-grid small { color: var(--muted); font-size: 12px; }
+.howto summary { cursor: pointer; color: var(--gold); font-size: 13px; font-weight: 600; list-style: none; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto[open] { flex-basis: 100%; }
+.howto p { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.resale-card { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 12px; padding: 12px; border-radius: 14px; background: rgba(232,193,90,.06); border: 1px solid var(--line); font-size: 14px; }
+.resale-card span { color: var(--muted); } .resale-card strong { color: var(--text); }
+@media (max-width: 640px) { .resale-grid b { font-size: 18px; } }
+
 /* History panel */
 .history-panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
