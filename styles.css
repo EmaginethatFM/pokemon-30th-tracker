@@ -146,7 +146,12 @@ body.locked { overflow: hidden; }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 h2 { font-size: 18px; margin: 0 0 6px; }
 .chart { width: 100%; }
-.chart svg { width: 100%; height: 140px; display: block; overflow: visible; }
+.lc { display: flex; flex-direction: column; gap: 4px; }
+.lc-top { align-self: flex-end; color: var(--muted); font-size: 12px; }
+.lc-plot { position: relative; height: 110px; }
+.lc-plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lc-dot { position: absolute; right: -5px; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px rgba(7,8,15,.8); }
+.lc-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
 .chart .empty { color: var(--muted); font-size: 13px; padding: 26px 0; text-align: center; }
 
 /* Toolbar */

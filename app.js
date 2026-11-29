@@ -290,22 +290,27 @@
   }
 
   function lineChart(points, color) {
-    const W = 600, H = 140, P = { l: 6, r: 6, t: 14, b: 22 };
-    const ys = points.map((p) => p[1]), min = Math.min(...ys), max = Math.max(...ys), span = max - min || 1;
-    const x = (i) => P.l + (i * (W - P.l - P.r)) / Math.max(points.length - 1, 1);
-    const y = (v) => P.t + (H - P.t - P.b) * (1 - (v - min) / span);
+    // The line stretches to fit; labels and the end dot are plain HTML so they never distort.
+    const W = 600, H = 100;
+    const ys = points.map((p) => p[1]), min = Math.min(...ys), max = Math.max(...ys), flat = max - min < 0.005;
+    const x = (i) => (i * W) / Math.max(points.length - 1, 1);
+    const y = (v) => (flat ? H / 2 : 6 + (H - 12) * (1 - (v - min) / (max - min)));
     const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
-    const id = 'g' + Math.random().toString(36).slice(2, 7);
-    const last = points[points.length - 1];
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Value chart from ${points[0][0]} to ${last[0]}">
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
-      <path d="${d}L${x(points.length - 1)},${H - P.b}L${x(0)},${H - P.b}Z" fill="url(#${id})"/>
-      <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-      <circle cx="${x(points.length - 1)}" cy="${y(last[1])}" r="4" fill="${color}"/>
-      <text x="${P.l}" y="${H - 5}" fill="#a2a6bf" font-size="11">${esc(niceDate(points[0][0]))}</text>
-      <text x="${W - P.r}" y="${H - 5}" fill="#a2a6bf" font-size="11" text-anchor="end">${esc(niceDate(last[0]))}</text>
-      <text x="${W - P.r}" y="11" fill="#a2a6bf" font-size="11" text-anchor="end">high ${esc(money(max))} · low ${esc(money(min))}</text></svg>`;
+    const id = 'g' + Math.random().toString(36).slice(2, 7), last = points[points.length - 1];
+    return `<div class="lc" style="--c:${color}">
+      <div class="lc-top">${flat ? `steady at ${esc(money(max))}` : `high ${esc(money(max))} · low ${esc(money(min))}`}</div>
+      <div class="lc-plot">
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Value from ${esc(niceDate(points[0][0]))} to ${esc(niceDate(last[0]))}">
+          <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".3"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+          <path d="${d}L${W},${H}L0,${H}Z" fill="url(#${id})"/>
+          <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+        </svg>
+        <span class="lc-dot" style="top:${(y(last[1]) / H) * 100}%"></span>
+      </div>
+      <div class="lc-axis"><span>${esc(niceDate(points[0][0]))}</span><span>${esc(niceDate(last[0]))}</span></div>
+    </div>`;
   }
+
 
   // ---------- render: grid ----------
   function visibleCards() {
