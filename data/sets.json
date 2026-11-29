@@ -58,5 +58,25 @@
   "color": "#a29bfe",
   "printedTotal": 25,
   "cardCount": 25
+ },
+ {
+  "id": "swsh08",
+  "name": "Fusion Strike",
+  "group": 2906,
+  "category": 3,
+  "language": "EN",
+  "color": "#48dbfb",
+  "printedTotal": 264,
+  "cardCount": 284
+ },
+ {
+  "id": "swsd",
+  "name": "Sword & Shield Promo Cards",
+  "group": 2545,
+  "category": 3,
+  "language": "EN",
+  "color": "#ff7675",
+  "printedTotal": 0,
+  "cardCount": 269
  }
 ]
