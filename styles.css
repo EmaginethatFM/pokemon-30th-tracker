@@ -263,6 +263,18 @@ select {
 .prev.paid { color: var(--text); }
 .paid-line { font-weight: 600; }
 
+/* View-only lock */
+.lock-btn { min-width: 44px; padding: 0 12px; }
+body.view-only .lock-btn { background: var(--gold-grad); color: #2b1d00; border: 0; }
+body.view-only .ctl, body.view-only .rev .qtyc, body.view-only .settab.add, body.view-only .backup .btns,
+body.view-only .who-pop .btn, body.view-only .paid-box, body.view-only #modalBody .ctl, body.view-only .rev-box .qtyc { display: none !important; }
+body.view-only .tile { padding-bottom: 12px; }
+#lockDlg { width: min(360px, 92vw); }
+.lock-body { padding: 22px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.lock-body h2 { margin: 0; }
+#lockPin { font: 700 28px Inter, sans-serif; letter-spacing: .5em; text-align: center; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--text); }
+.lock-body .btns { justify-content: center; }
+
 /* Reverse holo */
 .rev { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; padding: 6px 6px 6px 10px; border-radius: 12px;
   background: linear-gradient(110deg, rgba(158,240,255,.07), rgba(199,125,255,.07)); border: 1px dashed rgba(158,240,255,.3); }

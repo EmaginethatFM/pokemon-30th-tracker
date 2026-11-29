@@ -34,6 +34,11 @@
   const ui = { q: '', own: 'all', lang: 'all', cat: 'all', rarity: 'all', sort: 'number', set: (() => { try { return localStorage.getItem('poke30.set') || '30th'; } catch { return '30th'; } })() };
   // Remember sort and filters, so a reload (e.g. Safari freeing memory) keeps your place.
   try { const v = JSON.parse(localStorage.getItem('poke30.view') || '{}'); for (const k of ['own', 'lang', 'cat', 'rarity', 'sort']) if (typeof v[k] === 'string') ui[k] = v[k]; } catch {}
+  // View-only lock (per device). The PIN is stored only as a SHA-256 hash on this device.
+  const LOCK_KEY = 'poke30.lock';
+  const isLocked = () => { try { return !!localStorage.getItem(LOCK_KEY); } catch { return false; } };
+  const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('poke30:' + t)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const blockedIfLocked = () => { if (!isLocked()) return false; toast('View only — tap 🔒 at the top to unlock'); return true; };
   const saveView = () => { try { localStorage.setItem('poke30.view', JSON.stringify({ own: ui.own, lang: ui.lang, cat: ui.cat, rarity: ui.rarity, sort: ui.sort })); } catch {} };
   const inScope = (c) => (ui.set === 'all' || c.set === ui.set) && (ui.lang === 'all' || c.language === ui.lang);
   const scopeCards = () => CARDS.filter(inScope);
@@ -149,6 +154,7 @@
     finally { btn.disabled = false; }
   }
   async function whoAction(act) {
+    if (blockedIfLocked()) return;
     if (act === 'signin') return showAuth();
     if (act === 'out' || act === 'switch') {
       if (dirty) await pushSync();
@@ -548,6 +554,7 @@
 
   // ---------- collection changes ----------
   function setQty(id, n, variant) {
+    if (blockedIfLocked()) { refreshTile(id); return; }
     const c = BYID[id], before = categoryComplete(c.category), key = variant === 'rh' ? id + RH : id;
     n = Math.max(0, Math.min(99, n));
     if (n) col.qty[key] = n; else delete col.qty[key];
@@ -766,6 +773,7 @@
     }).join('') : '<p class="fine">No sets match that search.</p>';
   }
   async function requestSet(g, c) {
+    if (blockedIfLocked()) return;
     const x = AVAILABLE.find((s) => s.g === g);
     if (!session?.token) { toast('Sign in to add a set'); $('#addSet').close(); return showAuth(); }
     if (!confirm(`Add “${x.n}” (${c === 85 ? 'Japanese' : 'English'}) to the tracker? Every card in the set will be added for everyone signed in.`)) return;
@@ -777,6 +785,38 @@
         .then((r) => r.json()).then((j) => toast(j.ok ? `Added! ${x.n} will appear with pictures and prices in a few minutes.` : `Added! ${x.n} will appear within about an hour.`, 5000))
         .catch(() => toast(`Added! ${x.n} will appear within about an hour.`, 5000));
     } catch (e) { if (e.signedOut) return signedOut(); toast(e.message); }
+  }
+
+  // ---------- view-only lock ----------
+  function applyLock() {
+    const on = isLocked();
+    document.body.classList.toggle('view-only', on);
+    $('#lockBtn').textContent = on ? '🔒 View only' : '🔓';
+    $('#lockBtn').setAttribute('aria-label', on ? 'Unlock editing' : 'Lock editing (view only)');
+    document.querySelectorAll('#grid input, #modalBody input').forEach((i) => (i.disabled = on));
+  }
+  function openLock() {
+    const d = $('#lockDlg'), on = isLocked();
+    $('#lockTitle').textContent = on ? 'Unlock editing' : 'Make this device view only';
+    $('#lockHelp').textContent = on ? 'Enter the 4-digit PIN to allow changes again.' : 'Choose a 4-digit PIN. Anyone using this device can look at cards but can’t change anything until the PIN is entered.';
+    $('#lockPin').value = ''; $('#lockErr').textContent = '';
+    $('#lockForgot').hidden = !on || !session?.username;
+    $('#lockGo').textContent = on ? 'Unlock' : 'Lock';
+    d.showModal(); setTimeout(() => $('#lockPin').focus(), 50);
+  }
+  async function submitLock(e) {
+    e.preventDefault();
+    const pin = $('#lockPin').value.trim();
+    if (!/^\d{4}$/.test(pin)) { $('#lockErr').textContent = 'Please enter 4 digits.'; return; }
+    if (!isLocked()) { localStorage.setItem(LOCK_KEY, await sha(pin)); $('#lockDlg').close(); applyLock(); renderGrid(); toast('View only is on 🔒'); return; }
+    if ((await sha(pin)) === localStorage.getItem(LOCK_KEY)) { localStorage.removeItem(LOCK_KEY); $('#lockDlg').close(); applyLock(); renderGrid(); toast('Editing unlocked 🔓'); }
+    else { $('#lockErr').textContent = 'That PIN isn’t right.'; $('#lockPin').value = ''; }
+  }
+  async function forgotLock() {
+    const pw = prompt(`Forgotten the PIN? Enter ${session.username}'s account password to unlock.`); if (pw == null) return;
+    try { const r = await rpc('tracker_sign_in', { p_username: session.username, p_password: pw });
+      if (r?.token) { localStorage.removeItem(LOCK_KEY); $('#lockDlg').close(); applyLock(); renderGrid(); toast('Editing unlocked 🔓'); } }
+    catch (ex) { $('#lockErr').textContent = ex.message; }
   }
 
   // ---------- events ----------
@@ -819,6 +859,7 @@
     $('#modalBody').addEventListener('click', (e) => { if (!e.target.matches('[data-own]')) handle(e); });
     $('#modalBody').addEventListener('change', (e) => {
       const inp = e.target.closest('[data-paid]');
+      if (inp && blockedIfLocked()) { openModal(inp.dataset.paid.replace(/#rh$/, '')); return; }
       if (!inp) return handle(e);
       const key = inp.dataset.paid, raw = inp.value.trim(), v = Number(raw);
       col.paid ||= {};
@@ -830,8 +871,9 @@
     $('#modalClose').addEventListener('click', () => $('#modal').close());
     $('#modal').addEventListener('click', (e) => { if (e.target === $('#modal')) $('#modal').close(); });
     $('#btnExport').addEventListener('click', exportBackup);
-    $('#fileImport').addEventListener('change', (e) => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
+    $('#fileImport').addEventListener('change', (e) => { if (blockedIfLocked()) { e.target.value = ''; return; } if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
     $('#btnReset').addEventListener('click', () => {
+      if (blockedIfLocked()) return;
       if (!Object.keys(col.qty).length) return toast('Your collection is already empty');
       if (confirm(session?.username ? `Clear ${session.username}'s whole collection? Export a backup first if you might want it back.` : 'Clear your whole collection on this device? Export a backup first if you might want it back.')) { col = emptyCollection(); saveCollection(); renderGrid(); renderDashboard(); }
     });
@@ -841,6 +883,10 @@
       renderStatus(); renderGrid(); renderDashboard();
       if ($('#modal').open) openModal($('#modal').dataset.id);
     });
+    $('#lockBtn').addEventListener('click', openLock);
+    $('#lockForm').addEventListener('submit', submitLock);
+    $('#lockForgot').addEventListener('click', forgotLock);
+    $('#lockCancel').addEventListener('click', () => $('#lockDlg').close());
     $('#langTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
     $('#setTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.addset != null) openAddSet(); else chooseSet(b.dataset.set); });
     $('#setQ').addEventListener('input', renderSetList); $('#setLang').addEventListener('change', renderSetList);
@@ -860,7 +906,7 @@
   }
 
   load().then(() => {
-    bind(); renderStatus(); renderWho(); renderGrid(); renderDashboard(); requestPersistence();
+    bind(); applyLock(); renderStatus(); renderWho(); renderGrid(); renderDashboard(); requestPersistence();
     if (ACCOUNTS && session?.token) pullFromServer();
     else if (ACCOUNTS && !session) showAuth();
   })

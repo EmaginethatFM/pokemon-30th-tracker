@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202611291302">
+  <link rel="stylesheet" href="styles.css?v=202611291319L">
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -30,7 +30,7 @@
         <h1>Collection Tracker</h1>
         <p class="sub" id="priceStamp">Loading prices…</p>
       </div>
-      <div class="hero-side"><select id="currency" aria-label="Currency" hidden></select><div class="who" id="who" hidden></div></div>
+      <div class="hero-side"><button class="btn lock-btn" id="lockBtn" aria-label="Lock editing (view only)">🔓</button><select id="currency" aria-label="Currency" hidden></select><div class="who" id="who" hidden></div></div>
     </div>
   </header>
 
@@ -138,6 +138,17 @@
     </form>
   </div>
 
+  <dialog id="lockDlg" aria-labelledby="lockTitle">
+    <form class="lock-body" id="lockForm">
+      <h2 id="lockTitle">Make this device view only</h2>
+      <p class="fine" id="lockHelp"></p>
+      <input id="lockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4-digit PIN">
+      <p class="auth-err" id="lockErr" role="alert"></p>
+      <div class="btns"><button class="btn gold-btn" id="lockGo" type="submit">Lock</button><button class="btn" id="lockCancel" type="button">Cancel</button></div>
+      <button class="linkbtn" id="lockForgot" type="button" hidden>Forgotten the PIN?</button>
+    </form>
+  </dialog>
+
   <dialog id="addSet" aria-label="Add a set">
     <button class="close" id="addSetClose" aria-label="Close">×</button>
     <div class="addset-body">
@@ -156,7 +167,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="config.js?v=202611291302"></script>
-  <script src="app.js?v=202611291302" defer></script>
+  <script src="config.js?v=202611291319L"></script>
+  <script src="app.js?v=202611291319L" defer></script>
 </body>
 </html>
