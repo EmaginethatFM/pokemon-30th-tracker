@@ -1,6 +1,6 @@
 {
- "total": 1829,
- "added": 1727,
+ "total": 3162,
+ "added": 3060,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -12,7 +12,14 @@
   "swsh11": 214,
   "clb": 25,
   "swsh08": 284,
-  "swsd": 269
+  "swsd": 269,
+  "swsh12": 215,
+  "twm": 223,
+  "svi": 258,
+  "dri": 244,
+  "meg": 188,
+  "scr": 175,
+  "swsh09tg": 30
  },
  "byCategory": {
   "en-main": 86,
@@ -50,7 +57,20 @@
   "clb-main": 25,
   "swsh08-main": 264,
   "swsh08-secret": 20,
-  "swsd-main": 269
+  "swsd-main": 269,
+  "swsh12-main": 195,
+  "swsh12-secret": 20,
+  "twm-main": 164,
+  "twm-secret": 59,
+  "svi-main": 198,
+  "svi-secret": 60,
+  "dri-main": 182,
+  "dri-secret": 62,
+  "meg-main": 132,
+  "meg-secret": 56,
+  "scr-main": 142,
+  "scr-secret": 33,
+  "swsh09tg-main": 30
  },
  "extraSets": [
   {
@@ -132,6 +152,76 @@
    "color": "#ff7675",
    "printedTotal": 0,
    "cardCount": 269
+  },
+  {
+   "id": "swsh12",
+   "name": "Silver Tempest",
+   "group": 3170,
+   "category": 3,
+   "language": "EN",
+   "color": "#ff9f43",
+   "printedTotal": 195,
+   "cardCount": 215
+  },
+  {
+   "id": "twm",
+   "name": "Twilight Masquerade",
+   "group": 23473,
+   "category": 3,
+   "language": "EN",
+   "color": "#54a0ff",
+   "printedTotal": 167,
+   "cardCount": 223
+  },
+  {
+   "id": "svi",
+   "name": "Scarlet & Violet Base Set",
+   "group": 22873,
+   "category": 3,
+   "language": "EN",
+   "color": "#ff6b9d",
+   "printedTotal": 198,
+   "cardCount": 258
+  },
+  {
+   "id": "dri",
+   "name": "Destined Rivals",
+   "group": 24269,
+   "category": 3,
+   "language": "EN",
+   "color": "#1dd1a1",
+   "printedTotal": 182,
+   "cardCount": 244
+  },
+  {
+   "id": "meg",
+   "name": "Mega Evolution",
+   "group": 24380,
+   "category": 3,
+   "language": "EN",
+   "color": "#feca57",
+   "printedTotal": 132,
+   "cardCount": 188
+  },
+  {
+   "id": "scr",
+   "name": "Stellar Crown",
+   "group": 23537,
+   "category": 3,
+   "language": "EN",
+   "color": "#a29bfe",
+   "printedTotal": 142,
+   "cardCount": 175
+  },
+  {
+   "id": "swsh09tg",
+   "name": "Brilliant Stars Trainer Gallery",
+   "group": 3020,
+   "category": 3,
+   "language": "EN",
+   "color": "#48dbfb",
+   "printedTotal": 0,
+   "cardCount": 30
   }
  ],
  "skipped": [
@@ -233,6 +323,9 @@
   "2545:Champions Festival - SWSH296 (World Championships 2022) [Staff]",
   "2545:Dragonite (Silver Tempest Stamped)",
   "2545:Gengar - SWSH241 (Prerelease) (Staff)",
-  "2545:Finneon - SWSH240 (Prerelease Staff)"
+  "2545:Finneon - SWSH240 (Prerelease Staff)",
+  "23473:Iron Bundle",
+  "23473:Secret Box",
+  "23473:Unfair Stamp"
  ]
 }
