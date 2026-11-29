@@ -6,7 +6,17 @@
   const STORE_KEY = 'poke30.collection.v1';
   const $ = (s, r = document) => r.querySelector(s);
   const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
-  const money = (v) => (typeof v === 'number' ? gbp.format(v) : '—');
+  // Display currency: prices are stored in GBP and converted with the day's ECB rates from the price update.
+  const CURRENCIES = { GBP: '£ Pound', USD: '$ US dollar', EUR: '€ Euro', JPY: '¥ Japanese yen', CAD: 'C$ Canadian dollar',
+    AUD: 'A$ Australian dollar', NZD: 'NZ$ NZ dollar', CHF: 'CHF Swiss franc', KRW: '₩ Korean won', CNY: '¥ Chinese yuan' };
+  let currency = (() => { try { return localStorage.getItem('poke30.currency') || 'GBP'; } catch { return 'GBP'; } })();
+  const fmts = {};
+  const fxRate = () => (currency === 'GBP' ? 1 : PRICES.fx?.GBP_TO?.[currency] || null);
+  const money = (v) => {
+    if (typeof v !== 'number') return '—';
+    const r = fxRate(), cur = r ? currency : 'GBP';
+    return (fmts[cur] ||= new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur, currencyDisplay: ['USD', 'JPY', 'EUR', 'GBP', 'KRW'].includes(cur) ? 'narrowSymbol' : 'symbol' })).format(v * (r || 1));
+  };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const londonDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(d);
   const niceDate = (iso, withTime) => {
@@ -545,7 +555,13 @@
       b.hidden = false; b.classList.add('warn');
       b.textContent = `Today’s price update hasn’t arrived yet — showing prices from ${niceDate(PRICES.lastSuccessfulUpdate, true)}.`;
     }
-    if (PRICES.fx) $('#sourceNote').textContent = `Prices: ${PRICES.source}. Converted to pounds at €1 = £${(PRICES.fx.EUR_GBP ?? 0).toFixed(4)} and $1 = £${PRICES.fx.USD_GBP.toFixed(4)} (${PRICES.fx.source}). If an English card has no Cardmarket sales price, its TCGplayer price is used and labelled. Unavailable prices are never estimated.`;
+    const cs = $('#currency');
+    if (cs) {
+      const avail = ['GBP', ...Object.keys(CURRENCIES).filter((k) => k !== 'GBP' && PRICES.fx?.GBP_TO?.[k])];
+      cs.innerHTML = avail.map((k) => `<option value="${k}">${CURRENCIES[k]}</option>`).join('');
+      cs.value = avail.includes(currency) ? currency : 'GBP'; cs.hidden = avail.length < 2;
+    }
+    if (PRICES.fx) $('#sourceNote').textContent = (currency !== 'GBP' && fxRate() ? `Showing ${currency} at £1 = ${new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 4 }).format(fxRate())} (ECB, ${PRICES.fx.displayDate || PRICES.fx.date}). ` : '') + `Prices: ${PRICES.source}. Converted to pounds at €1 = £${(PRICES.fx.EUR_GBP ?? 0).toFixed(4)} and $1 = £${PRICES.fx.USD_GBP.toFixed(4)} (${PRICES.fx.source}). If an English card has no Cardmarket sales price, its TCGplayer price is used and labelled. Unavailable prices are never estimated.`;
   }
 
   // ---------- sets ----------
@@ -657,6 +673,11 @@
       if (confirm(session?.username ? `Clear ${session.username}'s whole collection? Export a backup first if you might want it back.` : 'Clear your whole collection on this device? Export a backup first if you might want it back.')) { col = emptyCollection(); saveCollection(); renderGrid(); renderDashboard(); }
     });
     addEventListener('storage', (e) => { if (e.key === storeKey()) { col = loadCollection(); renderGrid(); renderDashboard(); } });
+    $('#currency').addEventListener('change', (e) => {
+      currency = e.target.value; try { localStorage.setItem('poke30.currency', currency); } catch {}
+      renderStatus(); renderGrid(); renderDashboard();
+      if ($('#modal').open) openModal($('#modal').dataset.id);
+    });
     $('#langTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
     $('#setTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.addset != null) openAddSet(); else chooseSet(b.dataset.set); });
     $('#setQ').addEventListener('input', renderSetList); $('#setLang').addEventListener('change', renderSetList);

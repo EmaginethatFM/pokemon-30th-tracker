@@ -60,7 +60,9 @@ h1 {
 
 /* Account */
 .hero-inner { flex-wrap: wrap; }
-.who { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.hero-side { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+#currency { min-height: 44px; }
+.who { display: flex; align-items: center; gap: 10px; }
 .who-menu { position: relative; }
 .who-menu summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 14px 6px 6px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-solid); font-weight: 600; min-height: 44px; }
 .who-menu summary::-webkit-details-marker { display: none; }
@@ -297,6 +299,6 @@ dialog::backdrop { background: rgba(3,4,10,.75); backdrop-filter: blur(6px); -we
   .modal-body { grid-template-columns: 1fr; padding: 16px; }
   .modal-body .art { max-width: 300px; margin: 0 auto; }
   .medallion { width: 58px; height: 58px; } .medallion span { font-size: 24px; }
-  .who { margin-left: 0; width: 100%; justify-content: flex-end; margin-top: -6px; }
+  .hero-side { margin-left: 0; width: 100%; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

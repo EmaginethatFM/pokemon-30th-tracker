@@ -127,6 +127,16 @@ export function pickCardmarketReverse(cm) {
   for (const f of ['avg7-holo', 'avg30-holo', 'trend-holo']) if (typeof cm[f] === 'number' && cm[f] > 0) return { eur: cm[f], field: f };
   return null;
 }
+// Display currencies: how many units of each currency £1 buys (ECB reference rates). Optional — the app falls back to £.
+export const DISPLAY_CURRENCIES = ['USD', 'EUR', 'JPY', 'CAD', 'AUD', 'NZD', 'CHF', 'KRW', 'CNY'];
+async function gbpTo() {
+  const sym = DISPLAY_CURRENCIES.join(',');
+  for (const url of [`https://api.frankfurter.dev/v1/latest?base=GBP&symbols=${sym}`, `https://api.frankfurter.app/latest?from=GBP&to=${sym}`]) {
+    try { const j = await getJSON(url, 2); if (j?.rates?.USD > 0) return { rates: j.rates, date: j.date }; } catch {}
+  }
+  try { const j = await getJSON('https://open.er-api.com/v6/latest/GBP', 2); if (j?.rates?.USD > 0) return { rates: Object.fromEntries(DISPLAY_CURRENCIES.map((c) => [c, j.rates[c]]).filter(([, v]) => v > 0)), date: j.time_last_update_utc }; } catch {}
+  return null;
+}
 async function eurToGbp() {
   const sources = [
     ['https://api.frankfurter.dev/v1/latest?base=EUR&symbols=GBP', (j) => [j?.rates?.GBP, j?.date, 'ECB via frankfurter.dev']],
@@ -160,6 +170,7 @@ async function main() {
   try {
     const fx = await usdToGbp();
     const fxEur = await eurToGbp();
+    const display = await gbpTo();
     let tcgdex = { sets: [], cards: [] }, tcgdexError = null;
     const trackedEn = (catalogue.sets || [{ id: '30th', name: '30th Celebration' }]).filter((x) => !x.language || x.language === 'EN');
     try { tcgdex = await loadTcgdexCards(trackedEn); } catch (e) { tcgdexError = String(e.message || e); }
@@ -280,7 +291,7 @@ async function main() {
       lastSuccessfulUpdate: now.toISOString(), londonDate: today,
       source: 'English cards: Cardmarket 7-day average sale price (via TCGdex). Japanese cards: TCGplayer Market Price (recent completed sales, Near Mint, ungraded, via TCGCSV)',
       tcgcsvUpdated, tcgdexSets: tcgdex.sets, tcgdexError,
-      fx: { USD_GBP: fx.rate, EUR_GBP: fxEur.rate, date: fx.date, eurDate: fxEur.date, source: fx.source }, cards: out,
+      fx: { USD_GBP: fx.rate, EUR_GBP: fxEur.rate, date: fx.date, eurDate: fxEur.date, source: fx.source, GBP_TO: display?.rates || null, displayDate: display?.date || null }, cards: out,
     };
     await writeJSON('prices.json', newPrices);
     await writeJSON('history.json', history);
