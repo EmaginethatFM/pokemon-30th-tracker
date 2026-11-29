@@ -575,7 +575,10 @@
     try {
       await rpc('tracker_request_set', { p_token: session.token, p_group: g, p_category: c, p_name: x.n });
       REQUESTED.push({ group_id: g }); renderSetList();
-      toast(`Added! ${x.n} will appear with pictures and prices within about an hour.`, 5000);
+      // Ask the server to build it now (falls back to the hourly check if that isn't possible).
+      fetch(`${CFG.supabaseUrl}/functions/v1/dispatch`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job: 'catalogue', source: 'app' }) })
+        .then((r) => r.json()).then((j) => toast(j.ok ? `Added! ${x.n} will appear with pictures and prices in a few minutes.` : `Added! ${x.n} will appear within about an hour.`, 5000))
+        .catch(() => toast(`Added! ${x.n} will appear within about an hour.`, 5000));
     } catch (e) { if (e.signedOut) return signedOut(); toast(e.message); }
   }
 
