@@ -211,7 +211,7 @@
 
   // ---------- stats ----------
   function computeStats(scope = scopeCards()) {
-    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0, revTotal = 0, revOwned = 0, estValue = 0, estCards = 0, estFull = 0, shopLo = 0, shopHi = 0;
+    let value = 0, prevValue = 0, comparable = false, owned = 0, copies = 0, mvp = null, full = 0, fullMissing = 0, ownedNoPrice = 0, revTotal = 0, revOwned = 0, estValue = 0, estCards = 0, estFull = 0, shopLo = 0, shopHi = 0, askTotal = 0, askCards = 0;
     const cats = Object.fromEntries(CATS.map((k) => [k.id, { total: 0, owned: 0, value: 0 }]));
     for (const c of scope) {
       const q = qty(c), p = cur(c), pv = price(c).previous;
@@ -228,11 +228,12 @@
         if (v == null) { if (!(isRev === false && e != null)) ownedNoPrice++; continue; }
         value += v * n; cats[c.category].value += v * n;
         const so = shopOffer(v); shopLo += so[0] * n; shopHi += so[1] * n;
+        const am = isRev ? price(c).reverse?.askMid : price(c).ask?.mid; if (am > 0) { askTotal += am * n; askCards += n; }
         prevValue += (typeof pvv === 'number' ? pvv : v) * n; if (typeof pvv === 'number') comparable = true;
         if (!mvp || v > mvp.v) mvp = { c, v, isRev };
       }
     }
-    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, revTotal, revOwned, estValue, estCards, estFull, shopLo, shopHi, total: scope.length, needed: scope.length - owned };
+    return { value, prevValue, comparable, owned, copies, mvp, full, fullMissing, ownedNoPrice, cats, revTotal, revOwned, estValue, estCards, estFull, shopLo, shopHi, askTotal, askCards, total: scope.length, needed: scope.length - owned };
   }
 
   function recordSnapshot(stats) {
@@ -258,6 +259,8 @@
     if (st.ownedNoPrice) el.textContent += ` · ${st.ownedNoPrice} owned card${st.ownedNoPrice > 1 ? 's' : ''} without a price`;
     $('#rSelf').textContent = money(st.value);
     $('#rShop').textContent = st.value ? `${money(st.shopLo)} – ${money(st.shopHi)}` : money(0);
+    $('#rAsk').textContent = st.askCards ? money(st.askTotal) : '—';
+    $('#rAskHint').textContent = st.askCards && st.askCards < st.copies ? `typical asking price · ${st.askCards} of ${st.copies} cards listed` : 'typical asking price right now';
     const se = $('#sEst');
     if (st.estCards) { se.hidden = false; se.textContent = `≈ ${money(st.value + st.estValue)} including ${st.estCards} Korean card${st.estCards > 1 ? 's' : ''} (Japanese-equivalent guide)`; } else se.hidden = true;
     $('#sOwned').textContent = `${st.owned} / ${st.total}`;
@@ -457,8 +460,13 @@
           <div><span>Copies owned</span><b>${q}</b></div>
           <div><span>Your copies worth</span><b>${cur(c) != null ? money(cur(c) * q) : '—'}</b></div>
         </div>
-        ${cur(c) != null ? (() => { const so = shopOffer(cur(c)); return `<div class="resale-card"><b>If you sold this card</b>
+        ${cur(c) != null ? (() => { const so = shopOffer(cur(c)); return `<div class="resale-card"><b>Buying and selling this card</b>
+          <span>Market value (recent sales): ≈ <strong>${money(cur(c))}</strong></span>
           <span>Selling it yourself (e.g. eBay UK): ≈ <strong>${money(cur(c))}</strong> before postage</span>
+          ${(() => { const a = price(c).ask || {}; const bits = [];
+            if (a.mid) bits.push(`typical <strong>${money(a.mid)}</strong>`); if (a.low) bits.push(`from <strong>${money(a.low)}</strong>`);
+            const t = bits.length ? `<span>Sellers' asking prices: ${bits.join(' · ')} <small>(TCGplayer listings)</small></span>` : '';
+            return t + (a.cmLow ? `<span>Cheapest copy on Cardmarket (Europe): <strong>${money(a.cmLow)}</strong></span>` : ''); })()}
           <span>Selling to a shop or dealer: ≈ <strong>${so[1] ? `${money(so[0])} – ${money(so[1])}` : money(0)}</strong>${cur(c) < 0.5 ? ' (bulk — usually bought in bundles)' : ''}</span></div>`; })() : ''}
         ${c.language === 'KR' ? `<p><a class="btn" href="${esc(krPriceLink(c))}" target="_blank" rel="noopener">🇰🇷 Korean sold prices on PriceCharting ↗</a></p>` : ''}
         ${est(c) != null ? `<p class="fine">No shop or marketplace we use prices Korean cards, so this is the identical Japanese card's current market value as a rough guide. Korean copies usually sell for less. It isn't included in your main collection value.</p>` : ''}

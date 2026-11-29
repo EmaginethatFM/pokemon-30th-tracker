@@ -122,6 +122,14 @@ export function pickCardmarket(cm) {
   return null;
 }
 // Cardmarket's reverse holo ("holo") sale-based averages.
+// Sellers' asking prices (current listings, not sales). TCGplayer: low + mid listing price for the standard print.
+export function pickAsking(rows, reverse = false) {
+  if (!rows?.length) return null;
+  const order = reverse ? ['Reverse Holofoil'] : ['Holofoil', 'Normal'];
+  const row = order.map((t) => rows.find((r) => r.subTypeName === t)).find((r) => r && (r.midPrice > 0 || r.lowPrice > 0))
+    || (!reverse && rows.find((r) => r.subTypeName !== 'Reverse Holofoil' && (r.midPrice > 0 || r.lowPrice > 0)));
+  return row ? { low: row.lowPrice > 0 ? row.lowPrice : null, mid: row.midPrice > 0 ? row.midPrice : null } : null;
+}
 export function pickCardmarketReverse(cm) {
   if (!cm) return null;
   for (const f of ['avg7-holo', 'avg30-holo', 'trend-holo']) if (typeof cm[f] === 'number' && cm[f] > 0) return { eur: cm[f], field: f };
@@ -234,6 +242,9 @@ async function main() {
 
       // Reverse holo version (main-set cards). Only offered when TCGplayer lists it alongside a standard print.
       const rows = prod ? (priceRows[card.tcgGroupId][prod.productId] || []) : [];
+      const toGbp = (usd) => (usd > 0 ? Math.round(usd * fx.rate * 100) / 100 : null);
+      const ask = pickAsking(rows), cmLow = cmRaw && cmRaw.low > 0 ? Math.round(cmRaw.low * fxEur.rate * 100) / 100 : null;
+      if (ask || cmLow) entry.ask = { low: ask ? toGbp(ask.low) : null, mid: ask ? toGbp(ask.mid) : null, cmLow, updated: today };
       const hasReverse = rows.some((r) => r.subTypeName === 'Reverse Holofoil') && rows.some((r) => r.subTypeName !== 'Reverse Holofoil');
       if (hasReverse) {
         entry.hasReverse = true;
@@ -250,7 +261,8 @@ async function main() {
           : { previous: pr.previous ?? null, previousDate: pr.previousDate ?? null };
         if (rp) {
           const g = Math.round(rp.gbp * 100) / 100;
-          entry.reverse = { ...rBase, status: 'ok', current: g, source: rp.source, native: rp.native, currency: rp.currency, basis: rp.basis, updated: today };
+          const rAsk = pickAsking(rows, true);
+          entry.reverse = { ...rBase, askMid: rAsk ? toGbp(rAsk.mid) : null, status: 'ok', current: g, source: rp.source, native: rp.native, currency: rp.currency, basis: rp.basis, updated: today };
           const h = (history[card.id + '#rh'] ||= []), last = h[h.length - 1];
           if (last && last[0] === today) last[1] = g; else h.push([today, g]);
           report.reversePriced++;
