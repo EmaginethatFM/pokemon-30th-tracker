@@ -11,7 +11,7 @@ on:
       force:
         description: 'Force an update now (ignores the 07:00 window)'
         type: boolean
-        default: true
+        default: false
   push:
     branches: [main]
     paths: ['data/cards.json', 'data/overrides.json', 'scripts/update-prices.mjs']

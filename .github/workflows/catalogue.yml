@@ -1,6 +1,11 @@
 name: Build card list
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Rebuild every set (otherwise only new set requests)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['scripts/build-catalogue.mjs', '.github/workflows/catalogue.yml']
@@ -22,7 +27,7 @@ jobs:
       - run: node tests/matcher.test.mjs
       - name: Build card list
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/build-catalogue.mjs --if-new-requests; else node scripts/build-catalogue.mjs; fi
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.full }}" = "true" ]; then node scripts/build-catalogue.mjs; else node scripts/build-catalogue.mjs --if-new-requests; fi
       - name: Price new cards straight away
         run: |
           if ! git diff --quiet -- data/cards.json; then node scripts/update-prices.mjs --force; else echo "Card list unchanged"; fi
