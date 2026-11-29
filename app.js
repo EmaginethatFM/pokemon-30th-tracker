@@ -337,7 +337,18 @@
   }
 
   const FLAG = { EN: '🇬🇧 EN', JP: '🇯🇵 JP', KR: '🇰🇷 KR' }, LANG = { EN: 'English', JP: 'Japanese', KR: 'Korean' };
+  // Official Korean card pictures (pokemoncard.co.kr), linked not copied. Falls back to the Japanese picture.
+  const krNum = (c) => { const n = String(c.number).split('/')[0]; return /^\d+$/.test(n) ? n.padStart(3, '0') : null; };
+  const krImage = (c, big) => (c.language === 'KR' && krNum(c) ? `https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M6a/M6a_${krNum(c)}.webp?w=${big ? 800 : 400}` : null);
+  const krPriceLink = (c) => `https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent(`pokemon korean 30th celebration ${c.name} ${parseInt(c.number, 10) || ''}`.trim())}`;
+  window.__krFallback = (img, src) => { img.onerror = null; img.src = src; img.insertAdjacentHTML('beforebegin', '<span class="borrowed">JP picture</span>'); };
   function artHTML(c, big) {
+    const kr = krImage(c, big);
+    if (kr) {
+      const jp = BYID[c.imageFrom] ? price(BYID[c.imageFrom]) : {};
+      const jpSrc = big ? jp.image || jp.imageSmall : jp.imageSmall ? jp.imageSmall.replace(/_200w\.jpg$/, '_400w.jpg') : '';
+      return `<img src="${esc(kr)}" alt="${esc(c.name)} ${esc(c.number)} Korean card" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${jpSrc ? `__krFallback(this, '${esc(jpSrc)}')` : 'this.remove()'}">`;
+    }
     const borrowed = c.imageFrom && BYID[c.imageFrom];
     const p = borrowed ? price(BYID[c.imageFrom]) : price(c);
     const src = big ? p.image || p.imageSmall : p.imageSmall ? p.imageSmall.replace(/_200w\.jpg$/, '_400w.jpg') : null;
@@ -422,6 +433,7 @@
           <div><span>Copies owned</span><b>${q}</b></div>
           <div><span>Your copies worth</span><b>${cur(c) != null ? money(cur(c) * q) : '—'}</b></div>
         </div>
+        ${c.language === 'KR' ? `<p><a class="btn" href="${esc(krPriceLink(c))}" target="_blank" rel="noopener">🇰🇷 Korean sold prices on PriceCharting ↗</a></p>` : ''}
         ${est(c) != null ? `<p class="fine">No shop or marketplace we use prices Korean cards, so this is the identical Japanese card's current market value as a rough guide. Korean copies usually sell for less. It isn't included in your main collection value.</p>` : ''}
         ${p.status === 'unavailable' && est(c) == null ? `<p class="fine">${esc(p.reason || 'No market price available')}.${p.lastKnown != null ? ` Last known value ${money(p.lastKnown)} on ${niceDate(p.lastKnownDate)}.` : ''}</p>` : ''}
         ${hasRev(c) ? (() => { const r = p.reverse || {}, rq = rqty(c), rv = rcur(c), ch = typeof r.current === 'number' && typeof r.previous === 'number' ? r.current - r.previous : null;
