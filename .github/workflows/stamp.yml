@@ -1,0 +1,19 @@
+name: Stamp app version
+# Gives app.js / styles.css a fresh ?v= tag whenever they change, so phones and iPads load the new version straight away.
+on:
+  push:
+    branches: [main]
+    paths: ['app.js', 'styles.css', 'config.js']
+permissions:
+  contents: write
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          V=$(date -u +%Y%m%d%H%M)
+          sed -i -E "s/\?v=[0-9A-Za-z_]+/?v=$V/g" index.html
+          git config user.name "price-bot"; git config user.email "price-bot@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Stamp app version $V" && git pull --rebase --autostash && git push)
