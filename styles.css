@@ -207,8 +207,8 @@ select {
   background: #0c0f1e;
 }
 .art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .3s, opacity .3s; }
-.tile.missing .art img, .tile.missing .ph { filter: grayscale(.65) brightness(.6); opacity: .55; }
-.tile.missing:hover .art img { filter: grayscale(.2) brightness(.85); opacity: .85; }
+.tile.missing .art img, .tile.missing .ph { filter: grayscale(.25) brightness(.9); opacity: .85; }
+.tile.missing:hover .art img { filter: none; opacity: 1; }
 .tile.owned .art::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0; transition: opacity .3s;
   background: linear-gradient(115deg, transparent 30%, rgba(255,240,180,.35) 45%, rgba(120,220,255,.3) 52%, transparent 65%);
