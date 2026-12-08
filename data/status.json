@@ -1,5 +1,5 @@
 {
- "lastRun": "2026-12-07T07:02:14.726Z",
+ "lastRun": "2026-12-08T07:02:13.325Z",
  "ok": true,
  "message": "Priced 3404/3585 cards",
  "matched": 3409,
@@ -925,11 +925,7 @@
   "mew-196-165"
  ],
  "cardmarketNoPrice": [
-  "pbl-059-084",
-  "swsh08-168-264",
-  "swsh12-085-195",
-  "swsh12-155-195",
-  "meg-109-132"
+  "swsh08-100-264"
  ],
  "tcgplayerFallback": [
   "classic-58-102",
@@ -1077,8 +1073,7 @@
   "mep-117",
   "mep-116",
   "mep-115",
-  "pbl-059-084",
-  "swsh08-168-264",
+  "swsh08-100-264",
   "swsd-SWSH001",
   "swsd-SWSH002",
   "swsd-SWSH003",
@@ -1346,8 +1341,6 @@
   "swsd-SWSH301",
   "swsd-SWSH299",
   "swsd-SWSH296",
-  "swsh12-085-195",
-  "swsh12-155-195",
   "svi-013-198",
   "svi-036-198",
   "svi-052-198",
@@ -1606,7 +1599,6 @@
   "svi-257-198",
   "svi-256-198",
   "svi-255-198",
-  "meg-109-132",
   "swsh09tg-TG13-TG30",
   "swsh09tg-TG25-TG30",
   "swsh09tg-TG09-TG30",
