@@ -1,14 +1,13 @@
 {
- "lastRun": "2026-12-08T07:02:13.325Z",
+ "lastRun": "2026-12-09T07:02:13.601Z",
  "ok": true,
- "message": "Priced 3404/3585 cards",
+ "message": "Priced 3405/3585 cards",
  "matched": 3409,
- "priced": 3404,
+ "priced": 3405,
  "unavailable": [
   "jp-special-R-RGB",
   "jp-special-G-RGB",
   "jp-special-B-RGB",
-  "swsd-226-S-P",
   "swsd-227-S-P"
  ],
  "unmatched": [],
@@ -924,9 +923,7 @@
   "mew-207-165",
   "mew-196-165"
  ],
- "cardmarketNoPrice": [
-  "swsh08-100-264"
- ],
+ "cardmarketNoPrice": [],
  "tcgplayerFallback": [
   "classic-58-102",
   "classic-4-102",
@@ -1073,7 +1070,6 @@
   "mep-117",
   "mep-116",
   "mep-115",
-  "swsh08-100-264",
   "swsd-SWSH001",
   "swsd-SWSH002",
   "swsd-SWSH003",
@@ -1223,6 +1219,7 @@
   "swsd-SWSH182",
   "swsd-SWSH183",
   "swsd-SWSH184",
+  "swsd-226-S-P",
   "swsd-SWSH198",
   "swsd-SWSH194",
   "swsd-SWSH195",
