@@ -1,13 +1,14 @@
 {
- "lastRun": "2026-12-09T07:02:13.601Z",
+ "lastRun": "2026-12-10T07:02:13.579Z",
  "ok": true,
- "message": "Priced 3405/3585 cards",
+ "message": "Priced 3404/3585 cards",
  "matched": 3409,
- "priced": 3405,
+ "priced": 3404,
  "unavailable": [
   "jp-special-R-RGB",
   "jp-special-G-RGB",
   "jp-special-B-RGB",
+  "swsd-226-S-P",
   "swsd-227-S-P"
  ],
  "unmatched": [],
@@ -1219,7 +1220,6 @@
   "swsd-SWSH182",
   "swsd-SWSH183",
   "swsd-SWSH184",
-  "swsd-226-S-P",
   "swsd-SWSH198",
   "swsd-SWSH194",
   "swsd-SWSH195",
