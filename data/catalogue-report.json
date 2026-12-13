@@ -1,6 +1,6 @@
 {
- "total": 3585,
- "added": 3483,
+ "total": 3765,
+ "added": 3663,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -21,7 +21,8 @@
   "scr": 175,
   "swsh09tg": 30,
   "swsh10": 216,
-  "mew": 207
+  "mew": 207,
+  "pre": 180
  },
  "byCategory": {
   "en-main": 86,
@@ -76,7 +77,9 @@
   "swsh10-main": 189,
   "swsh10-secret": 27,
   "mew-main": 165,
-  "mew-secret": 42
+  "mew-secret": 42,
+  "pre-main": 131,
+  "pre-secret": 49
  },
  "extraSets": [
   {
@@ -248,6 +251,16 @@
    "color": "#ff9f43",
    "printedTotal": 165,
    "cardCount": 207
+  },
+  {
+   "id": "pre",
+   "name": "Prismatic Evolutions",
+   "group": 23821,
+   "category": 3,
+   "language": "EN",
+   "color": "#54a0ff",
+   "printedTotal": 131,
+   "cardCount": 180
   }
  ],
  "skipped": [
