@@ -210,7 +210,7 @@ async function main() {
       const prev = prices.cards?.[card.id] || {};
       if (!card.tcgGroupId) { // e.g. Korean cards: no price source; never estimated
         out[card.id] = { status: 'unavailable', current: null, updated: today, noSource: true,
-          reason: card.language === 'KR' ? 'No reliable price source sells Korean cards' : 'No price source for this card' };
+          reason: card.language === 'KR' ? 'No reliable price source sells Korean cards' : card.language === 'ZH' ? 'No price source sells Chinese cards, and this one has no matching Japanese card to use as a guide' : 'No price source for this card' };
         report.noSource = (report.noSource || 0) + 1;
         continue;
       }

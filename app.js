@@ -212,7 +212,9 @@
     if (p.source === 'cardmarket' && !p.cardmarketUrl) p.cardmarketUrl = `https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name)}`;
     return p;
   };
-  const cur = (c) => (typeof price(c).current === 'number' ? price(c).current : null);
+  const rawCur = (c) => (typeof price(c).current === 'number' ? price(c).current : null);
+  // Chinese cards (guide: true) are priced from the matching Japanese card, so they count as a guide, never a real value.
+  const cur = (c) => (c.guide ? null : rawCur(c));
   const change = (c) => { const p = price(c); return typeof p.current === 'number' && typeof p.previous === 'number' ? p.current - p.previous : null; };
   const qty = (c) => col.qty[c.id] || 0;
   const RH = '#rh';
@@ -221,7 +223,8 @@
   const rcur = (c) => (typeof price(c).reverse?.current === 'number' ? price(c).reverse.current : null);
   const ownedAny = (c) => qty(c) > 0 || rqty(c) > 0;
   // Korean cards have no market price; their guide is the identical Japanese card's real price (labelled, never in the main total).
-  const est = (c) => (c.language === 'KR' && c.imageFrom && BYID[c.imageFrom] ? cur(BYID[c.imageFrom]) : null);
+  const est = (c) => (c.guide ? rawCur(c) : c.language === 'KR' && c.imageFrom && BYID[c.imageFrom] ? cur(BYID[c.imageFrom]) : null);
+  const guideWord = (n) => (n === 'ZH' ? 'Chinese' : 'Korean');
   const valueFor = (c) => cur(c) ?? est(c);
   // Resale estimate. Selling privately in the UK: eBay charges private sellers no selling fee, so ≈ market value (minus postage).
   // Selling to a shop/dealer: typical offers are a share of market value — bulk (under 50p) pennies, 50–60% up to £20, 60–70% above.
@@ -294,7 +297,7 @@
     if (ps.n) { const d = ps.worth - ps.paid; pl.hidden = false; pl.className = 'hint paid-line ' + (d > 0.005 ? 'up' : d < -0.005 ? 'down' : '');
       pl.textContent = `You paid ${money(ps.paid)} for ${ps.n} card${ps.n > 1 ? 's' : ''} · now worth ${money(ps.worth)} (${d >= 0 ? '+' : '−'}${money(Math.abs(d))})`; } else pl.hidden = true;
     const se = $('#sEst');
-    if (st.estCards) { se.hidden = false; se.textContent = `≈ ${money(st.value + st.estValue)} including ${st.estCards} Korean card${st.estCards > 1 ? 's' : ''} (Japanese-equivalent guide)`; } else se.hidden = true;
+    if (st.estCards) { se.hidden = false; se.textContent = `≈ ${money(st.value + st.estValue)} including ${st.estCards} Korean/Chinese card${st.estCards > 1 ? 's' : ''} (Japanese-equivalent guide)`; } else se.hidden = true;
     $('#sOwned').textContent = `${st.owned} / ${st.total}`;
     $('#sOwnedHint').textContent = (st.copies > st.owned ? `${st.copies} copies in total` : 'unique cards') + (st.revTotal ? ` · ${st.revOwned}/${st.revTotal} reverse holos` : '');
     $('#sNeeded').textContent = st.needed;
@@ -304,7 +307,7 @@
     $('#sMvp').textContent = st.mvp ? `${st.mvp.c.name} · ${st.mvp.c.number}${st.mvp.isRev ? ' (reverse holo)' : ''}` : '—';
     $('#sMvpVal').textContent = st.mvp ? `${money(st.mvp.v)} · ${st.mvp.c.cat.short}` : 'Tick a priced card to see it here';
     $('#sFull').textContent = !PRICES.lastSuccessfulUpdate ? '—' : st.full || !st.estFull ? money(st.full) : `≈ ${money(st.estFull)}`;
-    $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : !st.full && st.estFull ? 'Japanese-equivalent guide' : st.estFull ? `+ ≈ ${money(st.estFull)} Korean guide` : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
+    $('#sFullHint').textContent = !PRICES.lastSuccessfulUpdate ? 'after first price update' : !st.full && st.estFull ? 'Japanese-equivalent guide' : st.estFull ? `+ ≈ ${money(st.estFull)} Korean/Chinese guide` : st.fullMissing ? `excludes ${st.fullMissing} card${st.fullMissing > 1 ? 's' : ''} with no price` : 'one of every card';
 
     const row = ({ attr, label, owned, total, value, color, on }) => {
       const p = total ? (owned / total) * 100 : 0;
@@ -317,7 +320,7 @@
       // One row per set — tap to open that set.
       $('#cats').innerHTML = SETS.map((x, i) => {
         const cards = CARDS.filter((c) => c.set === x.id), s2 = computeStats(cards);
-        const flag = { JP: ' 🇯🇵', KR: ' 🇰🇷' }[x.language] || '';
+        const flag = { JP: ' 🇯🇵', KR: ' 🇰🇷', ZH: ' 🇨🇳' }[x.language] || '';
         return row({ attr: `data-set="${x.id}"`, label: x.name + flag, owned: s2.owned, total: s2.total, value: s2.value,
           color: CATS.find((k) => k.set === x.id)?.color || '#e8c15a' });
       }).join('');
@@ -397,10 +400,11 @@
     return `<span class="chg ${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${money(Math.abs(ch))}${pct}</span>`;
   }
 
-  const FLAG = { EN: '🇬🇧 EN', JP: '🇯🇵 JP', KR: '🇰🇷 KR' }, LANG = { EN: 'English', JP: 'Japanese', KR: 'Korean' };
+  const FLAG = { EN: '🇬🇧 EN', JP: '🇯🇵 JP', KR: '🇰🇷 KR', ZH: '🇨🇳 ZH' }, LANG = { EN: 'English', JP: 'Japanese', KR: 'Korean', ZH: 'Simplified Chinese' };
   // Official Korean card pictures (pokemoncard.co.kr), linked not copied. Falls back to the Japanese picture.
   const krNum = (c) => { const n = String(c.number).split('/')[0]; return /^\d+$/.test(n) ? n.padStart(3, '0') : null; };
   const krImage = (c, big) => (c.language === 'KR' && krNum(c) ? `https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M6a/M6a_${krNum(c)}.webp?w=${big ? 800 : 400}` : null);
+  const cnPriceLink = (c) => `https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent(`pokemon chinese ${c.code || ''} ${c.name} ${parseInt(c.number, 10) || ''}`.replace(/\s+/g, ' ').trim())}`;
   const krPriceLink = (c) => `https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent(`pokemon korean 30th celebration ${c.name} ${parseInt(c.number, 10) || ''}`.trim())}`;
   window.__krFallback = (img, src) => { img.onerror = null; img.src = src; img.insertAdjacentHTML('beforebegin', '<span class="borrowed">JP picture</span>'); };
   function artHTML(c, big) {
@@ -416,15 +420,15 @@
     const ph = `<div class="ph">${esc(c.name)}<small>${esc(c.number)} · ${esc(c.cat.short)}<br>Image arrives with the first price update</small></div>`;
     if (!src) return ph;
     const fallback = p.imageSmall ? `this.onerror=null;this.src='${esc(p.imageSmall)}'` : `this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${JSON.stringify(c.name)}}))`;
-    return `${borrowed ? '<span class="borrowed">JP picture</span>' : ''}<img src="${esc(src)}" alt="${esc(c.name)} ${esc(c.number)} ${esc(c.rarity)} card" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${fallback}">`;
+    return `${borrowed || c.guide ? '<span class="borrowed">JP picture</span>' : ''}<img src="${esc(src)}" alt="${esc(c.name)} ${esc(c.number)} ${esc(c.rarity)} card" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${fallback}">`;
   }
 
   function tileHTML(c) {
     const q = qty(c), p = price(c), v = cur(c);
     const e = est(c);
-    const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : e != null ? `<b class="est">≈ ${money(e)}</b><span class="chg">JP equivalent</span>` : `<span class="na">${p.noSource ? 'No Korean price source' : PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
+    const priceLine = v != null ? `<b>${money(v)}</b>${changeHTML(c)}` : e != null ? `<b class="est">≈ ${money(e)}</b><span class="chg">JP equivalent</span>` : `<span class="na">${p.noSource ? `No ${guideWord(c.language)} price source` : PRICES.lastSuccessfulUpdate ? 'Price unavailable' : 'Awaiting first price update'}</span>`;
     const prevLine = v != null ? (typeof p.previous === 'number' ? `Previous ${money(p.previous)} · ${niceDate(p.previousDate)}` : `${sourceTag(p) || 'Updated'} · ${niceDate(p.updated)}`)
-      : e != null ? 'Guide only — Korean copies usually sell for less' : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
+      : e != null ? `Guide only — ${guideWord(c.language)} copies usually sell for less` : p.lastKnown != null ? `Last known ${money(p.lastKnown)} · ${niceDate(p.lastKnownDate)}` : '';
     const rq = rqty(c), rv = rcur(c), rp = p.reverse || {};
     const revRow = hasRev(c) ? `<div class="rev ${rq ? 'on' : ''}"><span class="rev-l">✦ Reverse holo<b>${rv != null ? money(rv) : 'no price'}</b></span>
         <div class="qtyc sm"><button data-minus data-v="rh" aria-label="Remove a reverse holo copy" ${rq ? '' : 'disabled'}>−</button><span aria-label="Reverse holo copies">${rq}</span><button data-plus data-v="rh" aria-label="Add a reverse holo copy">+</button></div></div>` : '';
@@ -593,7 +597,8 @@
             return t + (a.cmLow ? `<span>Cheapest copy on Cardmarket (Europe): <strong>${money(a.cmLow)}</strong></span>` : ''); })()}
           <span>Selling to a shop or dealer: ≈ <strong>${so[1] ? `${money(so[0])} – ${money(so[1])}` : money(0)}</strong>${cur(c) < 0.5 ? ' (bulk — usually bought in bundles)' : ''}</span></div>`; })() : ''}
         ${c.language === 'KR' ? `<p><a class="btn" href="${esc(krPriceLink(c))}" target="_blank" rel="noopener">🇰🇷 Korean sold prices on PriceCharting ↗</a></p>` : ''}
-        ${est(c) != null ? `<p class="fine">No shop or marketplace we use prices Korean cards, so this is the identical Japanese card's current market value as a rough guide. Korean copies usually sell for less. It isn't included in your main collection value.</p>` : ''}
+        ${c.language === 'ZH' ? `<p><a class="btn" href="${esc(cnPriceLink(c))}" target="_blank" rel="noopener">🇨🇳 Chinese sold prices on PriceCharting ↗</a></p>` : ''}
+        ${est(c) != null ? `<p class="fine">No shop or marketplace we use prices ${guideWord(c.language)} cards, so this is the ${c.guide ? `matching Japanese card's (${esc(c.guideFrom || '')})` : 'identical Japanese card\'s'} current market value as a rough guide. ${guideWord(c.language)} copies can sell for more or less. It isn't included in your main collection value.</p>` : ''}
         ${p.status === 'unavailable' && est(c) == null ? `<p class="fine">${esc(p.reason || 'No market price available')}.${p.lastKnown != null ? ` Last known value ${money(p.lastKnown)} on ${niceDate(p.lastKnownDate)}.` : ''}</p>` : ''}
         ${hasRev(c) ? (() => { const r = p.reverse || {}, rq = rqty(c), rv = rcur(c), ch = typeof r.current === 'number' && typeof r.previous === 'number' ? r.current - r.previous : null;
           return `<div class="rev-box"><h2>✦ Reverse holo</h2><div class="kv">
@@ -726,15 +731,15 @@
     $('#fRarity').value = ui.rarity; $('#fCat').value = ui.cat;
   }
   function renderSetTabs() {
-    const tabs = [...SETS.map((x) => [x.id, x.name + ({ JP: ' 🇯🇵', KR: ' 🇰🇷' }[x.language] || '')]), ['all', 'All sets']];
+    const tabs = [...SETS.map((x) => [x.id, x.name + ({ JP: ' 🇯🇵', KR: ' 🇰🇷', ZH: ' 🇨🇳' }[x.language] || '')]), ['all', 'All sets']];
     $('#setTabs').innerHTML = tabs.map(([id, name]) => {
       const n = CARDS.filter((c) => (id === 'all' || c.set === id) && ownedAny(c)).length, t = CARDS.filter((c) => id === 'all' || c.set === id).length;
       return `<button class="settab ${ui.set === id ? 'on' : ''}" data-set="${id}"><b>${esc(name)}</b><small>${n}/${t}</small></button>`;
     }).join('') + '<button class="settab add" data-addset><b>＋ Add a set</b><small>any set</small></button>';
     const langs = [...new Set(CARDS.filter((c) => ui.set === 'all' || c.set === ui.set).map((c) => c.language))];
-    const LBL = { EN: '🇬🇧 English', JP: '🇯🇵 Japanese', KR: '🇰🇷 Korean' };
+    const LBL = { EN: '🇬🇧 English', JP: '🇯🇵 Japanese', KR: '🇰🇷 Korean', ZH: '🇨🇳 Chinese' };
     $('#langTabs').hidden = langs.length < 2;
-    $('#langTabs').innerHTML = langs.length < 2 ? '' : ['all', ...['EN', 'JP', 'KR'].filter((l) => langs.includes(l))].map((l) =>
+    $('#langTabs').innerHTML = langs.length < 2 ? '' : ['all', ...['EN', 'JP', 'KR', 'ZH'].filter((l) => langs.includes(l))].map((l) =>
       `<button class="${ui.lang === l ? 'on' : ''}" data-lang="${l}">${l === 'all' ? 'All languages' : LBL[l]}</button>`).join('');
     $('#setEyebrow').textContent = ui.set === 'all' ? 'Pokémon TCG · All my sets' : `Pokémon TCG · ${setName(ui.set)}`;
   }

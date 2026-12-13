@@ -1,0 +1,1292 @@
+{
+ "id": "cn95",
+ "name": "Terastal Gathering",
+ "code": "CSV9.5C",
+ "language": "ZH",
+ "printedTotal": 208,
+ "guide": {
+  "group": 23909,
+  "category": 85,
+  "name": "SV8a: Terastal Fest ex"
+ },
+ "source": "Card list: KrystalKollectz CSV9.5C card list (cards 001-254); gold cards 255-259 not yet listed by a reliable source",
+ "aliases": {
+  "Larry's Skill": "Larry's Efficiency",
+  "Max Rod": "Fishing Rod MAX",
+  "Treasure Tracker": "Treasure Gadget",
+  "Oger's Mask": "Ogre's Mask"
+ },
+ "cards": [
+  {
+   "number": "001/208",
+   "name": "Exeggcute",
+   "rarity": "Common"
+  },
+  {
+   "number": "002/208",
+   "name": "Exeggutor",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "003/208",
+   "name": "Pinsir",
+   "rarity": "Common"
+  },
+  {
+   "number": "004/208",
+   "name": "Budew",
+   "rarity": "Common"
+  },
+  {
+   "number": "005/208",
+   "name": "Leafeon",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "006/208",
+   "name": "Leafeon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "007/208",
+   "name": "Cottonee",
+   "rarity": "Common"
+  },
+  {
+   "number": "008/208",
+   "name": "Whimsicott",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "009/208",
+   "name": "Grookey",
+   "rarity": "Common"
+  },
+  {
+   "number": "010/208",
+   "name": "Thwackey",
+   "rarity": "Common"
+  },
+  {
+   "number": "011/208",
+   "name": "Applin",
+   "rarity": "Common"
+  },
+  {
+   "number": "012/208",
+   "name": "Dipplin",
+   "rarity": "Common"
+  },
+  {
+   "number": "013/208",
+   "name": "Bramblin",
+   "rarity": "Common"
+  },
+  {
+   "number": "014/208",
+   "name": "Brambleghast",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "015/208",
+   "name": "Rellor",
+   "rarity": "Common"
+  },
+  {
+   "number": "016/208",
+   "name": "Rabsca",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "017/208",
+   "name": "Wo-Chien",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "018/208",
+   "name": "Iron Leaves ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "019/208",
+   "name": "Poltchageist",
+   "rarity": "Common"
+  },
+  {
+   "number": "020/208",
+   "name": "Sinistcha",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "021/208",
+   "name": "Teal Mask Ogerpon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "022/208",
+   "name": "Flareon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "023/208",
+   "name": "Flareon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "024/208",
+   "name": "Litleo",
+   "rarity": "Common"
+  },
+  {
+   "number": "025/208",
+   "name": "Pyroar",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "026/208",
+   "name": "Charcadet",
+   "rarity": "Common"
+  },
+  {
+   "number": "027/208",
+   "name": "Iron Moth",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "028/208",
+   "name": "Chi-Yu",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "029/208",
+   "name": "Hearthflame Mask Ogerpon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "030/208",
+   "name": "Gouging Fire ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "031/208",
+   "name": "Slowpoke",
+   "rarity": "Common"
+  },
+  {
+   "number": "032/208",
+   "name": "Slowking",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "033/208",
+   "name": "Goldeen",
+   "rarity": "Common"
+  },
+  {
+   "number": "034/208",
+   "name": "Seaking",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "035/208",
+   "name": "Vaporeon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "036/208",
+   "name": "Vaporeon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "037/208",
+   "name": "Totodile",
+   "rarity": "Common"
+  },
+  {
+   "number": "038/208",
+   "name": "Croconaw",
+   "rarity": "Common"
+  },
+  {
+   "number": "039/208",
+   "name": "Feraligatr",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "040/208",
+   "name": "Suicune",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "041/208",
+   "name": "Feebas",
+   "rarity": "Common"
+  },
+  {
+   "number": "042/208",
+   "name": "Milotic",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "043/208",
+   "name": "Snorunt",
+   "rarity": "Common"
+  },
+  {
+   "number": "044/208",
+   "name": "Froslass",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "045/208",
+   "name": "Garchomp ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "046/208",
+   "name": "Glaceon",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "047/208",
+   "name": "Glaceon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "048/208",
+   "name": "Wiglett",
+   "rarity": "Common"
+  },
+  {
+   "number": "049/208",
+   "name": "Wugtrio",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "050/208",
+   "name": "Finizen",
+   "rarity": "Common"
+  },
+  {
+   "number": "051/208",
+   "name": "Palafin",
+   "rarity": "Common"
+  },
+  {
+   "number": "052/208",
+   "name": "Palafin ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "053/208",
+   "name": "Iron Bundle",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "054/208",
+   "name": "Chien-Pao",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "055/208",
+   "name": "Walking Wake ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "056/208",
+   "name": "Wellspring Mask Ogerpon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "057/208",
+   "name": "Jolteon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "058/208",
+   "name": "Jolteon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "059/208",
+   "name": "Zeraora",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "060/208",
+   "name": "Iron Hands ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "061/208",
+   "name": "Iron Thorns",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "062/208",
+   "name": "Abra",
+   "rarity": "Common"
+  },
+  {
+   "number": "063/208",
+   "name": "Kadabra",
+   "rarity": "Common"
+  },
+  {
+   "number": "064/208",
+   "name": "Alakazam",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "065/208",
+   "name": "Natu",
+   "rarity": "Common"
+  },
+  {
+   "number": "066/208",
+   "name": "Xatu",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "067/208",
+   "name": "Espeon",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "068/208",
+   "name": "Espeon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "069/208",
+   "name": "Duskull",
+   "rarity": "Common"
+  },
+  {
+   "number": "070/208",
+   "name": "Dusclops",
+   "rarity": "Common"
+  },
+  {
+   "number": "071/208",
+   "name": "Dusknoir",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "072/208",
+   "name": "Spritzee",
+   "rarity": "Common"
+  },
+  {
+   "number": "073/208",
+   "name": "Aromatisse",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "074/208",
+   "name": "Swirlix",
+   "rarity": "Common"
+  },
+  {
+   "number": "075/208",
+   "name": "Sylveon",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "076/208",
+   "name": "Sylveon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "077/208",
+   "name": "Ceruledge",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "078/208",
+   "name": "Scream Tail",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "079/208",
+   "name": "Flutter Mane",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "080/208",
+   "name": "Gimmighoul",
+   "rarity": "Common"
+  },
+  {
+   "number": "081/208",
+   "name": "Iron Valiant ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "082/208",
+   "name": "Munkidori",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "083/208",
+   "name": "Fezandipiti",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "084/208",
+   "name": "Iron Boulder",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "085/208",
+   "name": "Iron Crown ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "086/208",
+   "name": "Larvitar",
+   "rarity": "Common"
+  },
+  {
+   "number": "087/208",
+   "name": "Pupitar",
+   "rarity": "Common"
+  },
+  {
+   "number": "088/208",
+   "name": "Relicanth",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "089/208",
+   "name": "Groudon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "090/208",
+   "name": "Gible",
+   "rarity": "Common"
+  },
+  {
+   "number": "091/208",
+   "name": "Gabite",
+   "rarity": "Common"
+  },
+  {
+   "number": "092/208",
+   "name": "Hippopotas",
+   "rarity": "Common"
+  },
+  {
+   "number": "093/208",
+   "name": "Hippowdon",
+   "rarity": "Common"
+  },
+  {
+   "number": "094/208",
+   "name": "Drilbur",
+   "rarity": "Common"
+  },
+  {
+   "number": "095/208",
+   "name": "Hawlucha",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "096/208",
+   "name": "Bloodmoon Ursaluna",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "097/208",
+   "name": "Great Tusk",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "098/208",
+   "name": "Slither Wing",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "099/208",
+   "name": "Sandy Shocks ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "100/208",
+   "name": "Ting-Lu",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "101/208",
+   "name": "Okidogi",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "102/208",
+   "name": "Cornerstone Mask Ogerpon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "103/208",
+   "name": "Umbreon",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "104/208",
+   "name": "Umbreon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "105/208",
+   "name": "Sneasel",
+   "rarity": "Common"
+  },
+  {
+   "number": "106/208",
+   "name": "Houndour",
+   "rarity": "Common"
+  },
+  {
+   "number": "107/208",
+   "name": "Houndoom",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "108/208",
+   "name": "Trubbish",
+   "rarity": "Common"
+  },
+  {
+   "number": "109/208",
+   "name": "Garbodor",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "110/208",
+   "name": "Zorua",
+   "rarity": "Common"
+  },
+  {
+   "number": "111/208",
+   "name": "Zoroark",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "112/208",
+   "name": "Morpeko",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "113/208",
+   "name": "Brute Bonnet",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "114/208",
+   "name": "Roaring Moon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "115/208",
+   "name": "Roaring Moon ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "116/208",
+   "name": "Pecharunt ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "117/208",
+   "name": "Beldum",
+   "rarity": "Common"
+  },
+  {
+   "number": "118/208",
+   "name": "Metang",
+   "rarity": "Common"
+  },
+  {
+   "number": "119/208",
+   "name": "Jirachi",
+   "rarity": "Common"
+  },
+  {
+   "number": "120/208",
+   "name": "Bronzor",
+   "rarity": "Common"
+  },
+  {
+   "number": "121/208",
+   "name": "Bronzong",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "122/208",
+   "name": "Heatran",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "123/208",
+   "name": "Honedge",
+   "rarity": "Common"
+  },
+  {
+   "number": "124/208",
+   "name": "Doublade",
+   "rarity": "Common"
+  },
+  {
+   "number": "125/208",
+   "name": "Aegislash",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "126/208",
+   "name": "Duraludon",
+   "rarity": "Common"
+  },
+  {
+   "number": "127/208",
+   "name": "Archaludon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "128/208",
+   "name": "Varoom",
+   "rarity": "Common"
+  },
+  {
+   "number": "129/208",
+   "name": "Revavroom",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "130/208",
+   "name": "Iron Treads",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "131/208",
+   "name": "Gholdengo ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "132/208",
+   "name": "Dreepy",
+   "rarity": "Common"
+  },
+  {
+   "number": "133/208",
+   "name": "Drakloak",
+   "rarity": "Common"
+  },
+  {
+   "number": "134/208",
+   "name": "Dragapult ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "135/208",
+   "name": "Tatsugiri",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "136/208",
+   "name": "Koraidon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "137/208",
+   "name": "Miraidon",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "138/208",
+   "name": "Raging Bolt ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "139/208",
+   "name": "Eevee",
+   "rarity": "Common"
+  },
+  {
+   "number": "140/208",
+   "name": "Eevee ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "141/208",
+   "name": "Hoothoot",
+   "rarity": "Common"
+  },
+  {
+   "number": "142/208",
+   "name": "Noctowl",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "143/208",
+   "name": "Dunsparce",
+   "rarity": "Common"
+  },
+  {
+   "number": "144/208",
+   "name": "Dudunsparce",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "145/208",
+   "name": "Miltank",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "146/208",
+   "name": "Buneary",
+   "rarity": "Common"
+  },
+  {
+   "number": "147/208",
+   "name": "Lopunny",
+   "rarity": "Common"
+  },
+  {
+   "number": "148/208",
+   "name": "Fan Rotom",
+   "rarity": "Common"
+  },
+  {
+   "number": "149/208",
+   "name": "Regigigas",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "150/208",
+   "name": "Shaymin",
+   "rarity": "Common"
+  },
+  {
+   "number": "151/208",
+   "name": "Bouffalant",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "152/208",
+   "name": "Furfrou",
+   "rarity": "Common"
+  },
+  {
+   "number": "153/208",
+   "name": "Hawlucha",
+   "rarity": "Common"
+  },
+  {
+   "number": "154/208",
+   "name": "Bloodmoon Ursaluna ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "155/208",
+   "name": "Iron Jugulis",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "156/208",
+   "name": "Terapagos ex",
+   "rarity": "Double Rare"
+  },
+  {
+   "number": "157/208",
+   "name": "Oger's Mask",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "158/208",
+   "name": "Enhanced Hammer",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "159/208",
+   "name": "Counter Catcher",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "160/208",
+   "name": "Glass Trumpet",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "161/208",
+   "name": "Superior Energy Retrieval",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "162/208",
+   "name": "Earthen Vessel",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "163/208",
+   "name": "Max Rod",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "164/208",
+   "name": "Techno Radar",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "165/208",
+   "name": "Tera Orb",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "166/208",
+   "name": "Treasure Tracker",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "167/208",
+   "name": "Buddy-Buddy Poffin",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "168/208",
+   "name": "Prime Catcher",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "169/208",
+   "name": "Scoop Up Cyclone",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "170/208",
+   "name": "Bug Catching Set",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "171/208",
+   "name": "Night Stretcher",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "172/208",
+   "name": "Sparkling Crystal",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "173/208",
+   "name": "Rescue Board",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "174/208",
+   "name": "Binding Mochi",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "175/208",
+   "name": "Luxurious Cape",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "176/208",
+   "name": "Haban Berry",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "177/208",
+   "name": "Ancient Booster Energy Capsule",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "178/208",
+   "name": "Future Booster Energy Capsule",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "179/208",
+   "name": "Maximum Belt",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "180/208",
+   "name": "Technical Machine: Evolution",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "181/208",
+   "name": "Technical Machine: Devolution",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "182/208",
+   "name": "Larry's Skill",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "183/208",
+   "name": "Crispin",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "184/208",
+   "name": "Colress's Tenacity",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "185/208",
+   "name": "Ciphermaniac's Codebreaking",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "186/208",
+   "name": "Janine's Secret Art",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "187/208",
+   "name": "Professor Sada's Vitality",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "188/208",
+   "name": "Black Belt",
+   "rarity": "Holo Rare"
+  },
+  {
+   "number": "189/208",
+   "name": "Lana's Aid",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "190/208",
+   "name": "Kieran",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "191/208",
+   "name": "Carmine",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "192/208",
+   "name": "Lacey",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "193/208",
+   "name": "Explorer's Guidance",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "194/208",
+   "name": "Amarys",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "195/208",
+   "name": "Friends in Paldea",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "196/208",
+   "name": "Professor Turo's Scenario",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "197/208",
+   "name": "Briar",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "198/208",
+   "name": "Bianca's Devotion",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "199/208",
+   "name": "Morty's Conviction",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "200/208",
+   "name": "Mela",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "201/208",
+   "name": "Festival Grounds",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "202/208",
+   "name": "Jamming Tower",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "203/208",
+   "name": "Area Zero Underdepths",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "204/208",
+   "name": "Moonlit Hill",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "205/208",
+   "name": "Neutralization Zone",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "206/208",
+   "name": "Jet Energy",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "207/208",
+   "name": "Mist Energy",
+   "rarity": "Uncommon"
+  },
+  {
+   "number": "208/208",
+   "name": "Legacy Energy",
+   "rarity": "ACE SPEC Rare"
+  },
+  {
+   "number": "209/208",
+   "name": "Larry's Skill",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "210/208",
+   "name": "Ortega",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "211/208",
+   "name": "Brassius",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "212/208",
+   "name": "Atticus",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "213/208",
+   "name": "Atticus",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "214/208",
+   "name": "Tyme",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "215/208",
+   "name": "Amarys",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "216/208",
+   "name": "Friends in Paldea",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "217/208",
+   "name": "Giacomo",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "218/208",
+   "name": "Eri",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "219/208",
+   "name": "Mela",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "220/208",
+   "name": "Raifort",
+   "rarity": "Super Rare"
+  },
+  {
+   "number": "221/208",
+   "name": "Leafeon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "222/208",
+   "name": "Teal Mask Ogerpon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "223/208",
+   "name": "Flareon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "224/208",
+   "name": "Ceruledge ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "225/208",
+   "name": "Hearthflame Mask Ogerpon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "226/208",
+   "name": "Vaporeon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "227/208",
+   "name": "Glaceon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "228/208",
+   "name": "Palafin ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "229/208",
+   "name": "Wellspring Mask Ogerpon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "230/208",
+   "name": "Jolteon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "231/208",
+   "name": "Iron Hands ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "232/208",
+   "name": "Espeon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "233/208",
+   "name": "Sylveon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "234/208",
+   "name": "Sylveon ex",
+   "rarity": "Special Art Rare",
+   "exclusive": true
+  },
+  {
+   "number": "235/208",
+   "name": "Iron Valiant ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "236/208",
+   "name": "Iron Crown ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "237/208",
+   "name": "Sandy Shocks ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "238/208",
+   "name": "Cornerstone Mask Ogerpon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "239/208",
+   "name": "Umbreon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "240/208",
+   "name": "Roaring Moon ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "241/208",
+   "name": "Pecharunt ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "242/208",
+   "name": "Gholdengo ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "243/208",
+   "name": "Dragapult ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "244/208",
+   "name": "Raging Bolt ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "245/208",
+   "name": "Eevee ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "246/208",
+   "name": "Eevee ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "247/208",
+   "name": "Bloodmoon Ursaluna ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "248/208",
+   "name": "Terapagos ex",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "249/208",
+   "name": "Crispin",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "250/208",
+   "name": "Janine's Secret Art",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "251/208",
+   "name": "Drayton",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "252/208",
+   "name": "Kieran",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "253/208",
+   "name": "Lacey",
+   "rarity": "Special Art Rare"
+  },
+  {
+   "number": "254/208",
+   "name": "Amarys",
+   "rarity": "Special Art Rare"
+  }
+ ]
+}

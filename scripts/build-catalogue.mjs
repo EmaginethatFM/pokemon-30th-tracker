@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds data/cards.json for the complete 30th Celebration sets (English + Japanese + Classic Collection)
 // from TCGplayer's product catalogue (via TCGCSV). Existing cards keep their IDs so saved collections are unaffected.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -172,12 +172,45 @@ async function main() {
     }
   }
 
+  // 2b. Simplified Chinese sets (data/cn/*.json). No shop we use sells them, so each card is linked to the
+  //     matching Japanese card (same name and rarity tier) whose real TCGplayer price is shown as a labelled guide.
+  //     Cards with no Japanese counterpart get no price at all — never a made-up one.
+  const cnSets = [];
+  for (const f of (await readdir(path.join(ROOT, 'data', 'cn')).catch(() => [])).filter((x) => x.endsWith('.json'))) {
+    const cn = JSON.parse(await readFile(path.join(ROOT, 'data', 'cn', f), 'utf8'));
+    const jp = await cardProducts({ group: cn.guide.group, category: cn.guide.category }, skipped);
+    const tier = (r) => { r = String(r).toLowerCase(); return /special art/.test(r) ? 'sar' : /super rare/.test(r) ? 'sr' : /ultra/.test(r) ? 'ur' : /double/.test(r) ? 'rr' : /ace/.test(r) ? 'ace' : 'base'; };
+    const key = (n, r) => `${String(n).toLowerCase().replace(/[^a-z0-9]/g, '')}|${tier(r)}`;
+    const pool = {};
+    for (const p of [...jp.values()].sort((a, b) => first(ext(a, 'Number')) - first(ext(b, 'Number')))) (pool[key(cleanName(p.name), ext(p, 'Rarity'))] ||= []).push(p);
+    cnSets.push({ id: cn.id, name: cn.name, language: 'ZH' });
+    extraCats.push({ id: `${cn.id}-main`, set: cn.id, label: `${cn.name} (Chinese) — main set`, short: `${cn.name} main`, color: '#e05252' },
+                   { id: `${cn.id}-secret`, set: cn.id, label: `${cn.name} (Chinese) — secret rares`, short: `${cn.name} secret`, color: '#e8c15a' });
+    for (const c of cn.cards) {
+      const m = c.exclusive ? null : (pool[key(cn.aliases?.[c.name] || c.name, c.rarity)] || []).shift() || null;
+      added.push({ id: `${cn.id}-${c.number.replace(/\//g, '-')}`, set: cn.id, category: first(c.number) > cn.printedTotal ? `${cn.id}-secret` : `${cn.id}-main`,
+        language: 'ZH', code: cn.code, number: c.number, name: c.name, rarity: c.rarity, guide: true,
+        tcgGroupId: m ? cn.guide.group : null, tcgCategoryId: m ? cn.guide.category : null, productId: m ? m.productId : null,
+        guideFrom: m ? `${cn.guide.name.replace(/^[^:]*:\s*/, '')} ${ext(m, 'Number')}` : null, ...(c.exclusive ? { exclusive: true } : {}), generated: true });
+    }
+  }
+
+  // 2c. One-off promos pinned to an exact TCGplayer product (data/singles.json)
+  let singles = null; try { singles = JSON.parse(await readFile(path.join(ROOT, 'data', 'singles.json'), 'utf8')); } catch {}
+  if (singles?.cards?.length) {
+    cnSets.push({ id: singles.id, name: singles.name, language: 'EN' });
+    extraCats.push({ id: `${singles.id}-main`, set: singles.id, label: singles.name, short: singles.name, color: '#f2a93b' });
+    for (const s of singles.cards) added.push({ id: `${singles.id}-${s.productId}`, set: singles.id, category: `${singles.id}-main`, language: 'EN',
+      number: s.number, name: s.name, rarity: s.rarity, tcgGroupId: s.group, tcgCategoryId: s.category, productId: s.productId,
+      ...(s.originalSet ? { originalSet: s.originalSet } : {}), generated: true });
+  }
+
   const ids = new Set(current.cards.map((c) => c.id));
   for (const c of added) { let id = c.id, i = 2; while (ids.has(id)) id = `${c.id}-${i++}`; c.id = id; ids.add(id); }
   const cards = [...current.cards, ...added];
   const base = CATEGORIES.filter((k) => cards.some((c) => c.category === k.id)).map((k) => ({ set: '30th', ...k }));
   const out = { ...current, set: 'Pokémon TCG collection tracker',
-    sets: [{ id: '30th', name: '30th Celebration' }, { id: 'kr30', name: '30th Celebration', language: 'KR' }, ...extra.map((x) => ({ id: x.id, name: x.name, language: x.language }))],
+    sets: [{ id: '30th', name: '30th Celebration' }, { id: 'kr30', name: '30th Celebration', language: 'KR' }, ...cnSets, ...extra.map((x) => ({ id: x.id, name: x.name, language: x.language }))],
     verifiedAgainst: [...new Set([...(current.verifiedAgainst || []), 'TCGplayer product catalogue (via TCGCSV), complete set listings'])],
     categories: [...base, ...krCats.filter((k) => cards.some((c) => c.category === k.id)), ...extraCats.filter((k) => cards.some((c) => c.category === k.id))], cards };
   await writeFile(FILE, JSON.stringify(out, null, 1) + '\n');

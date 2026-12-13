@@ -1,0 +1,8 @@
+{
+ "id": "promos",
+ "name": "Promos & Specials",
+ "note": "One-off cards that don't belong to a booster set. Each is pinned to its exact TCGplayer product.",
+ "cards": [
+  { "productId": 673358, "group": 2374, "category": 3, "number": "051/162", "name": "Pikachu (Pokémon Day 2026)", "rarity": "Promo", "originalSet": "Temporal Forces" }
+ ]
+}
