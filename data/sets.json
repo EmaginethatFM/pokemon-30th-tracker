@@ -178,5 +178,15 @@
   "color": "#54a0ff",
   "printedTotal": 131,
   "cardCount": 180
+ },
+ {
+  "id": "s8a",
+  "name": "25th Anniversary Collection",
+  "group": 23638,
+  "category": 85,
+  "language": "JP",
+  "color": "#ff6b9d",
+  "printedTotal": 28,
+  "cardCount": 30
  }
 ]

@@ -1,6 +1,6 @@
 {
- "total": 3765,
- "added": 3663,
+ "total": 3795,
+ "added": 3693,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -22,7 +22,8 @@
   "swsh09tg": 30,
   "swsh10": 216,
   "mew": 207,
-  "pre": 180
+  "pre": 180,
+  "s8a": 30
  },
  "byCategory": {
   "en-main": 86,
@@ -79,7 +80,9 @@
   "mew-main": 165,
   "mew-secret": 42,
   "pre-main": 131,
-  "pre-secret": 49
+  "pre-secret": 49,
+  "s8a-main": 28,
+  "s8a-secret": 2
  },
  "extraSets": [
   {
@@ -261,6 +264,16 @@
    "color": "#54a0ff",
    "printedTotal": 131,
    "cardCount": 180
+  },
+  {
+   "id": "s8a",
+   "name": "25th Anniversary Collection",
+   "group": 23638,
+   "category": 85,
+   "language": "JP",
+   "color": "#ff6b9d",
+   "printedTotal": 28,
+   "cardCount": 30
   }
  ],
  "skipped": [
