@@ -13008,6 +13008,19 @@
    "generated": true
   },
   {
+   "id": "cri-109-086",
+   "set": "cri",
+   "category": "cri-secret",
+   "language": "EN",
+   "number": "109/086",
+   "name": "Jumbo Ice Cream",
+   "rarity": "Ultra Rare",
+   "tcgGroupId": 24655,
+   "tcgCategoryId": 3,
+   "productId": 693501,
+   "generated": true
+  },
+  {
    "id": "cri-002-086",
    "set": "cri",
    "category": "cri-main",
@@ -52372,6 +52385,19 @@
    "generated": true
   },
   {
+   "id": "pfl-091-094",
+   "set": "pfl",
+   "category": "pfl-main",
+   "language": "EN",
+   "number": "091/094",
+   "name": "Jumbo Ice Cream",
+   "rarity": "Uncommon",
+   "tcgGroupId": 24448,
+   "tcgCategoryId": 3,
+   "productId": 662172,
+   "generated": true
+  },
+  {
    "id": "pfl-065-094",
    "set": "pfl",
    "category": "pfl-main",
@@ -56133,10 +56159,10 @@
    "name": "Ancient Booster Energy Capsule",
    "rarity": "Uncommon",
    "guide": true,
-   "tcgGroupId": null,
-   "tcgCategoryId": null,
-   "productId": null,
-   "guideFrom": null,
+   "tcgGroupId": 23909,
+   "tcgCategoryId": 85,
+   "productId": 602591,
+   "guideFrom": "Terastal Fest ex 157/187",
    "generated": true
   },
   {
@@ -56149,10 +56175,10 @@
    "name": "Future Booster Energy Capsule",
    "rarity": "Uncommon",
    "guide": true,
-   "tcgGroupId": null,
-   "tcgCategoryId": null,
-   "productId": null,
-   "guideFrom": null,
+   "tcgGroupId": 23909,
+   "tcgCategoryId": 85,
+   "productId": 602593,
+   "guideFrom": "Terastal Fest ex 158/187",
    "generated": true
   },
   {

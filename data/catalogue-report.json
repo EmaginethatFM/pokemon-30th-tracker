@@ -1,6 +1,6 @@
 {
- "total": 4328,
- "added": 4226,
+ "total": 4330,
+ "added": 4228,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -10,7 +10,7 @@
   "dlr": 141,
   "mep": 112,
   "pbl": 120,
-  "cri": 121,
+  "cri": 122,
   "swsh11": 214,
   "clb": 25,
   "swsh08": 284,
@@ -28,7 +28,7 @@
   "s8a": 30,
   "ccc": 25,
   "por": 124,
-  "pfl": 129
+  "pfl": 130
  },
  "byCategory": {
   "en-main": 86,
@@ -60,7 +60,7 @@
   "pbl-main": 84,
   "pbl-secret": 36,
   "cri-main": 86,
-  "cri-secret": 35,
+  "cri-secret": 36,
   "swsh11-main": 194,
   "swsh11-secret": 20,
   "clb-main": 25,
@@ -92,7 +92,7 @@
   "ccc-secret": 5,
   "por-main": 88,
   "por-secret": 36,
-  "pfl-main": 93,
+  "pfl-main": 94,
   "pfl-secret": 36,
   "cn95-main": 208,
   "cn95-secret": 46,
@@ -137,7 +137,7 @@
    "language": "EN",
    "color": "#1dd1a1",
    "printedTotal": 86,
-   "cardCount": 121
+   "cardCount": 122
   },
   {
    "id": "swsh11",
@@ -317,7 +317,7 @@
    "language": "EN",
    "color": "#a29bfe",
    "printedTotal": 94,
-   "cardCount": 129
+   "cardCount": 130
   }
  ],
  "skipped": [
@@ -351,7 +351,6 @@
   "24451:Magmortar - 112 [Staff]",
   "24451:Masquerain - 111 [Staff]",
   "24451:Kommo-o - 114 [Staff]",
-  "24655:Jumbo Ice Cream",
   "3118:Box of Disaster",
   "3118:Tool Box",
   "3118:Box of Disaster (Secret)",
@@ -423,13 +422,8 @@
   "23473:Iron Bundle",
   "23473:Secret Box",
   "23473:Unfair Stamp",
-  "24448:Jumbo Ice Cream",
   "23909:Iron Bundle",
   "23909:Iron Bundle (Mirror Foil)",
-  "23909:Ancient Booster Energy Capsule",
-  "23909:Ancient Booster Energy Capsule (Mirror Foil)",
-  "23909:Future Booster Energy Capsule",
-  "23909:Future Booster Energy Capsule (Mirror Foil)",
   "23909:Iron Bundle (Master Ball Pattern)"
  ]
 }

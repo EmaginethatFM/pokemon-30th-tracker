@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-12-13T13:49:42.473Z",
+ "lastRun": "2026-12-13T13:59:06.074Z",
  "ok": true,
- "message": "Priced 4116/4328 cards",
- "matched": 4121,
- "priced": 4116,
+ "message": "Priced 4120/4330 cards",
+ "matched": 4125,
+ "priced": 4120,
  "unavailable": [
   "jp-special-R-RGB",
   "jp-special-G-RGB",
@@ -1886,9 +1886,9 @@
   "ccc-60-145",
   "promos-673358"
  ],
- "reversePriced": 2030,
+ "reversePriced": 2031,
  "reverseUnavailable": 0,
- "noSource": 207,
+ "noSource": 205,
  "tcgdexCardCount": 2823,
  "tcgdexOtherCards": [
   "30th/B:Mew",
