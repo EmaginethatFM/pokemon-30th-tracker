@@ -1,5 +1,5 @@
 {
- "lastRun": "2026-12-13T12:18:35.890Z",
+ "lastRun": "2026-12-13T12:21:01.914Z",
  "ok": true,
  "message": "Priced 3863/4075 cards",
  "matched": 3868,
@@ -1889,7 +1889,7 @@
  "reversePriced": 1868,
  "reverseUnavailable": 0,
  "noSource": 207,
- "tcgdexCardCount": 2544,
+ "tcgdexCardCount": 2569,
  "tcgdexOtherCards": [
   "30th/B:Mew",
   "30th/G:Mew",
