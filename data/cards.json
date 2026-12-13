@@ -410,15 +410,15 @@
   {
    "id": "ccc-main",
    "set": "ccc",
-   "label": "Classic Collection — main set",
-   "short": "Classic Collection main",
+   "label": "Celebrations Classic Collection — main set",
+   "short": "Celebrations Classic main",
    "color": "#1dd1a1"
   },
   {
    "id": "ccc-secret",
    "set": "ccc",
-   "label": "Classic Collection — secret rares",
-   "short": "Classic Collection secret",
+   "label": "Celebrations Classic Collection — secret rares",
+   "short": "Celebrations Classic secret",
    "color": "#e8c15a"
   },
   {
@@ -54187,7 +54187,7 @@
   },
   {
    "id": "ccc",
-   "name": "Classic Collection",
+   "name": "Celebrations Classic Collection",
    "language": "EN"
   }
  ]
