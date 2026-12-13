@@ -13,7 +13,7 @@ const GROUPS = [
   { group: 24837, category: 3, language: 'EN', classic: true }, // ME: 30th Celebration Classic Collection
   { group: 24721, category: 85, language: 'JP' }, // M6a: MEGA Expansion 30th Celebration
 ];
-const NOT_A_CARD = /\b(booster|packs?|box|bundle|collection|blister|tins?|deck|sleeves?|code card|jumbo|oversized|prerelease|pre-release|staff|stamped|stamp)\b/i;
+const NOT_A_CARD = /\b(booster(?! energy capsule)|packs?|box|bundle|collection|blister|tins?|deck|sleeves?|code card|jumbo(?! ice cream)|oversized|prerelease|pre-release|staff|stamped|stamp)\b/i;
 
 export const CATEGORIES = [
   { id: 'en-main', label: 'English main set', short: 'EN main', color: '#7dd87d' },
