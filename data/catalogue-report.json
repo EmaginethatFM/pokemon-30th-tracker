@@ -1,10 +1,12 @@
 {
- "total": 3795,
- "added": 3693,
+ "total": 4075,
+ "added": 3973,
  "requestError": null,
  "bySet": {
   "30th": 367,
   "kr30": 176,
+  "cn95": 254,
+  "promos": 1,
   "dlr": 141,
   "mep": 112,
   "pbl": 120,
@@ -23,7 +25,8 @@
   "swsh10": 216,
   "mew": 207,
   "pre": 180,
-  "s8a": 30
+  "s8a": 30,
+  "ccc": 25
  },
  "byCategory": {
   "en-main": 86,
@@ -82,7 +85,12 @@
   "pre-main": 131,
   "pre-secret": 49,
   "s8a-main": 28,
-  "s8a-secret": 2
+  "s8a-secret": 2,
+  "ccc-main": 20,
+  "ccc-secret": 5,
+  "cn95-main": 208,
+  "cn95-secret": 46,
+  "promos-main": 1
  },
  "extraSets": [
   {
@@ -274,6 +282,16 @@
    "color": "#ff6b9d",
    "printedTotal": 28,
    "cardCount": 30
+  },
+  {
+   "id": "ccc",
+   "name": "Classic Collection",
+   "group": 2931,
+   "category": 3,
+   "language": "EN",
+   "color": "#1dd1a1",
+   "printedTotal": 102,
+   "cardCount": 25
   }
  ],
  "skipped": [
@@ -378,6 +396,13 @@
   "2545:Finneon - SWSH240 (Prerelease Staff)",
   "23473:Iron Bundle",
   "23473:Secret Box",
-  "23473:Unfair Stamp"
+  "23473:Unfair Stamp",
+  "23909:Iron Bundle",
+  "23909:Iron Bundle (Mirror Foil)",
+  "23909:Ancient Booster Energy Capsule",
+  "23909:Ancient Booster Energy Capsule (Mirror Foil)",
+  "23909:Future Booster Energy Capsule",
+  "23909:Future Booster Energy Capsule (Mirror Foil)",
+  "23909:Iron Bundle (Master Ball Pattern)"
  ]
 }

@@ -188,5 +188,15 @@
   "color": "#ff6b9d",
   "printedTotal": 28,
   "cardCount": 30
+ },
+ {
+  "id": "ccc",
+  "name": "Classic Collection",
+  "group": 2931,
+  "category": 3,
+  "language": "EN",
+  "color": "#1dd1a1",
+  "printedTotal": 102,
+  "cardCount": 25
  }
 ]
