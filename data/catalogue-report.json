@@ -1,6 +1,6 @@
 {
- "total": 4199,
- "added": 4097,
+ "total": 4328,
+ "added": 4226,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -27,7 +27,8 @@
   "pre": 180,
   "s8a": 30,
   "ccc": 25,
-  "por": 124
+  "por": 124,
+  "pfl": 129
  },
  "byCategory": {
   "en-main": 86,
@@ -91,6 +92,8 @@
   "ccc-secret": 5,
   "por-main": 88,
   "por-secret": 36,
+  "pfl-main": 93,
+  "pfl-secret": 36,
   "cn95-main": 208,
   "cn95-secret": 46,
   "promos-main": 1
@@ -305,6 +308,16 @@
    "color": "#feca57",
    "printedTotal": 88,
    "cardCount": 124
+  },
+  {
+   "id": "pfl",
+   "name": "Phantasmal Flames",
+   "group": 24448,
+   "category": 3,
+   "language": "EN",
+   "color": "#a29bfe",
+   "printedTotal": 94,
+   "cardCount": 129
   }
  ],
  "skipped": [
@@ -410,6 +423,7 @@
   "23473:Iron Bundle",
   "23473:Secret Box",
   "23473:Unfair Stamp",
+  "24448:Jumbo Ice Cream",
   "23909:Iron Bundle",
   "23909:Iron Bundle (Mirror Foil)",
   "23909:Ancient Booster Energy Capsule",

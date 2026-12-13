@@ -208,5 +208,15 @@
   "color": "#feca57",
   "printedTotal": 88,
   "cardCount": 124
+ },
+ {
+  "id": "pfl",
+  "name": "Phantasmal Flames",
+  "group": 24448,
+  "category": 3,
+  "language": "EN",
+  "color": "#a29bfe",
+  "printedTotal": 94,
+  "cardCount": 129
  }
 ]
