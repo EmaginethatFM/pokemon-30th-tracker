@@ -13,6 +13,8 @@ const GROUPS = [
   { group: 24837, category: 3, language: 'EN', classic: true }, // ME: 30th Celebration Classic Collection
   { group: 24721, category: 85, language: 'JP' }, // M6a: MEGA Expansion 30th Celebration
 ];
+// Japanese edition of Prismatic Evolutions, explicitly requested for the family tracker.
+const BUILTIN_EXTRA_SETS = [{ id: 'sv8a', name: 'Terastal Fest ex', group: 23909, category: 85, language: 'JP', color: '#c77dff' }];
 const NOT_A_CARD = /\b(booster(?! energy capsule)|packs?|box|bundle|collection|blister|tins?|deck|sleeves?|code card|jumbo(?! ice cream)|oversized|prerelease|pre-release|staff|stamped|stamp)\b/i;
 
 export const CATEGORIES = [
@@ -89,24 +91,31 @@ async function requestedSets() {
   return r.json();
 }
 
-async function cardProducts(g, skipped) {
-  const prods = (await getJSON(`https://tcgcsv.com/tcgplayer/${g.category}/${g.group}/products`)).results || [];
+export function selectCardProducts(g, prods, skipped = []) {
   const byNum = new Map();
   for (const p of prods) {
     const number = ext(p, 'Number');
     if (!number) { skipped.push(`${g.group}:${p.name} (no card number)`); continue; }
-    if (NOT_A_CARD.test(p.name)) { skipped.push(`${g.group}:${p.name}`); continue; }
+    // Iron Bundle 047/187 is an actual SV8a Pokémon, not a sealed product.
+    const isIronBundle = g.group === 23909 && normNum(number) === '47/187' && /^Iron Bundle$/i.test(p.name);
+    if (NOT_A_CARD.test(p.name) && !isIronBundle) { skipped.push(`${g.group}:${p.name}`); continue; }
     const key = normNum(number), prev = byNum.get(key);
     if (!prev || p.name.length < prev.name.length) byNum.set(key, p); // keep the base listing if duplicated
   }
   return byNum;
 }
 
+async function cardProducts(g, skipped) {
+  const prods = (await getJSON(`https://tcgcsv.com/tcgplayer/${g.category}/${g.group}/products`)).results || [];
+  return selectCardProducts(g, prods, skipped);
+}
+
 async function main() {
   if (process.argv.includes('--if-new-requests')) {
     let extra = []; try { extra = JSON.parse(await readFile(path.join(ROOT, 'data', 'sets.json'), 'utf8')); } catch {}
     const fresh = (await requestedSets()).filter((r) => !GROUPS.some((g) => g.group === r.group_id) && !extra.some((x) => x.group === r.group_id));
-    if (!fresh.length) { console.log('No new set requests.'); return; }
+    const missingBuiltIns = BUILTIN_EXTRA_SETS.some((s) => !extra.some((x) => x.group === s.group));
+    if (!fresh.length && !missingBuiltIns) { console.log('No new set requests.'); return; }
     console.log('New set requests:', fresh.map((r) => r.name).join(', '));
   }
   const current = JSON.parse(await readFile(FILE, 'utf8'));
@@ -138,6 +147,7 @@ async function main() {
   // 2. Extra sets requested in the app (stored in Supabase) — plus any already tracked
   const setsFile = path.join(ROOT, 'data', 'sets.json');
   let extra = []; try { extra = JSON.parse(await readFile(setsFile, 'utf8')); } catch {}
+  for (const s of BUILTIN_EXTRA_SETS) if (!extra.some((x) => x.group === s.group)) extra.push({ ...s });
   let requests = [], requestError = null;
   try { requests = await requestedSets(); } catch (e) { requestError = String(e.message || e); }
   const groupInfo = {}, available = [];
@@ -160,6 +170,9 @@ async function main() {
   for (const x of extra) {
     const prods = await cardProducts({ group: x.group, category: x.category }, skipped);
     const total = printedTotal([...prods.values()].map((p) => ext(p, 'Number')));
+    if (x.group === 23909 && (total !== 187 || prods.size !== 237 || Array.from({ length: 237 }, (_, i) => `${i + 1}/187`).some((n) => !prods.has(n)))) {
+      throw new Error('Terastal Fest ex catalogue is incomplete: expected 001–237/187.');
+    }
     x.printedTotal = total; x.cardCount = prods.size;
     const L = x.language === 'JP' ? ' (Japanese)' : '';
     extraCats.push({ id: `${x.id}-main`, set: x.id, label: total ? `${x.name}${L} — main set` : `${x.name}${L}`, short: total ? `${x.name} main` : x.name, color: x.color },
@@ -227,3 +240,4 @@ async function main() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });
+
