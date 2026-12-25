@@ -218,5 +218,15 @@
   "color": "#a29bfe",
   "printedTotal": 94,
   "cardCount": 130
+ },
+ {
+  "id": "sv8a",
+  "name": "Terastal Fest ex",
+  "group": 23909,
+  "category": 85,
+  "language": "JP",
+  "color": "#c77dff",
+  "printedTotal": 187,
+  "cardCount": 237
  }
 ]

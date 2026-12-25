@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-12-25T07:02:19.405Z",
+ "lastRun": "2026-12-25T17:01:11.819Z",
  "ok": true,
- "message": "Priced 4121/4330 cards",
- "matched": 4125,
- "priced": 4121,
+ "message": "Priced 4359/4567 cards",
+ "matched": 4363,
+ "priced": 4359,
  "unavailable": [
   "jp-special-R-RGB",
   "jp-special-G-RGB",
@@ -1888,7 +1888,7 @@
  ],
  "reversePriced": 2031,
  "reverseUnavailable": 0,
- "noSource": 205,
+ "noSource": 204,
  "tcgdexCardCount": 2823,
  "tcgdexOtherCards": [
   "30th/B:Mew",

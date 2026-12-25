@@ -1,6 +1,6 @@
 {
- "total": 4330,
- "added": 4228,
+ "total": 4567,
+ "added": 4465,
  "requestError": null,
  "bySet": {
   "30th": 367,
@@ -28,7 +28,8 @@
   "s8a": 30,
   "ccc": 25,
   "por": 124,
-  "pfl": 130
+  "pfl": 130,
+  "sv8a": 237
  },
  "byCategory": {
   "en-main": 86,
@@ -94,6 +95,8 @@
   "por-secret": 36,
   "pfl-main": 94,
   "pfl-secret": 36,
+  "sv8a-main": 187,
+  "sv8a-secret": 50,
   "cn95-main": 208,
   "cn95-secret": 46,
   "promos-main": 1
@@ -318,6 +321,16 @@
    "color": "#a29bfe",
    "printedTotal": 94,
    "cardCount": 130
+  },
+  {
+   "id": "sv8a",
+   "name": "Terastal Fest ex",
+   "group": 23909,
+   "category": 85,
+   "language": "JP",
+   "color": "#c77dff",
+   "printedTotal": 187,
+   "cardCount": 237
   }
  ],
  "skipped": [
@@ -422,7 +435,8 @@
   "23473:Iron Bundle",
   "23473:Secret Box",
   "23473:Unfair Stamp",
-  "23909:Iron Bundle",
+  "23909:Iron Bundle (Mirror Foil)",
+  "23909:Iron Bundle (Master Ball Pattern)",
   "23909:Iron Bundle (Mirror Foil)",
   "23909:Iron Bundle (Master Ball Pattern)"
  ]
